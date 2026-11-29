@@ -97,3 +97,4 @@
 {"id": "messy-002", "output": "{\"name\":\"search_flights\",\"arguments\":{\"origin\":\"BOS\",\"destination\":\"DEN\",\"departure_date\":\"2027-01-07\"}}", "latency_ms": 1331, "prompt_tokens": 1675, "output_tokens": 48}
 {"id": "messy-003", "output": "{\"name\":\"search_flights\",\"arguments\":{\"origin\":\"SEA\",\"destination\":\"ANC\",\"departure_date\":\"2026-12-22\"}}", "latency_ms": 1536, "prompt_tokens": 1677, "output_tokens": 60}
 {"id": "messy-004", "output": "{\"name\":\"search_flights\",\"arguments\":{\"origin\":\"ATL\",\"destination\":\"LAX\",\"departure_date\":\"2027-02-14\",\"return_date\":\"2027-02-18\",\"adults\":2,\"max_stops\":0}}", "latency_ms": 1843, "prompt_tokens": 1681, "output_tokens": 75}
+{"id": "simple_search-002", "output": "{\"name\":\"search_flights\",\"arguments\":{\"origin\":\"ATL\",\"destination\":\"PHX\",\"departure_date\":\"2027-01-09\"}}", "latency_ms": 1548, "prompt_tokens": 1681, "output_tokens": 49}
