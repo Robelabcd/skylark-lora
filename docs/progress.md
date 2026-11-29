@@ -4,13 +4,12 @@ Read this first at the start of every session. Update it at the end of every ses
 
 ## Next session starts here
 
-**Step 7: first training run on Colab.** The code is built and tested (see the session log). Next:
+**Step 8: evaluation and error analysis.** The first trained adapter scores **81%** (from 41%). Next:
 
-1. Open `notebooks/02_train.ipynb` in Colab with an **L4** runtime and run the cells in order (roughly an hour).
-2. In the first five minutes check: trainable parameters = 6,422,528; the loss is falling; the time left is under about 1.5 hours.
-3. Download `lora_r16_results.zip`, unzip it into the repo, commit, and share the score and `run_config.json`.
-
-Step 7 settings (confirmed 2026-11-29): 2 epochs keeping the best dev-loss checkpoint, learning rate 2e-4 with 5% warmup and cosine decay, batch 4 × 4 accumulation = 16, max length 2,048 tokens, L4 GPU.
+1. Go through the 19 failed cases in `results/qwen3-1.7b_lora_r16_scored.jsonl`, grouped by what went wrong.
+2. Look closely at the weakest categories: `clarify` (57%) and `search_options` (58%), and at over-calling (21%).
+3. Check the 9 test cases that use held-out airports (never seen in training).
+4. Compare the same cases across the baseline, the LoRA model and OpenAI.
 
 Before starting: activate the environment and confirm `(.venv)` in the prompt (see Things to remember).
 
@@ -25,8 +24,8 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 | 4 | Baselines: prompt builder, model runners, Colab notebook; OpenAI baseline (Anjali) | ✅ Done |
 | 5 | Training data generator: 4,000 train + 400 dev, 10 held-out airports | ✅ Done |
 | 6 | LoRA from scratch, verified against PEFT | ✅ Done |
-| 7 | Training loop and first run | 🔄 Code done; first run next |
-| 8 | Evaluation and error analysis | |
+| 7 | Training loop and first run | ✅ Done: 81% |
+| 8 | Evaluation and error analysis | ⏭️ Next |
 | 9 | Ablations (rank, layers, data size, paraphrasing) | |
 | 10 | Slides and demo (presentation **Dec 9**) | |
 
@@ -38,8 +37,11 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 |---|---|---|---|---|---|
 | Qwen3-1.7B (before LoRA) | Zero-shot | 41% | 100% | 39% | 4.6 s (T4) |
 | Qwen3-1.7B (before LoRA) | Few-shot | 45% | 100% | 50% | 5.3 s (T4) |
+| **Qwen3-1.7B + LoRA r=16** | Zero-shot | **81%** | 100% | 21% | (Step 8) |
 | OpenAI gpt-6.1-terra | Zero-shot | 98% | 100% | 4% | 1.6 s ($0.88 per 1,000 requests) |
 | OpenAI gpt-6.1-terra | Few-shot | 98% | 100% | 4% | 1.5 s ($1.01 per 1,000 requests) |
+
+LoRA model by category: city_airport, follow_up and respond 100% (respond was 0/6 before training); bookings and decline 88%; simple_search and relative_date 80%; messy 75%; search_options 58%; clarify 57%. Errors: 10 wrong action, 6 wrong arguments, 3 invalid arguments. Under-calling 3%.
 
 OpenAI's 2 remaining errors: Portland (assumed PDX instead of asking) and an exit-row request (`respond` instead of `decline`).
 
@@ -54,9 +56,18 @@ Main failure patterns: invented airport codes (Orlando → ORL), wrong dates (ye
 | LoRA settings | q, k, v, o in all 28 blocks; r = 16, α = 32 (scaling 2), dropout 0.05 |
 | Trainable parameters | 6,422,528 (~0.4% of the model); adapter file ~26 MB |
 | Tests | 435 passing |
-| Training run | 500 updates of 16 examples; adapter kept at the lowest dev loss |
+| First training run | L4, 143 min, peak GPU memory 5.9 GB; dev loss 0.071 → 0.0099 (best at update 450 of 500); 3,994 train / 397 dev used, 9 skipped for length |
 
 ## Session log
+
+### 2026-11-29: Step 7 first training run
+
+- L4 and A100 were unavailable at first (Colab fell back to T4); an L4 came free later.
+- Notebook bug: the notebook itself couldn't import `skylark_lora` after installing it during the run (`!python` commands could). Fixed by adding `src/` to `sys.path` in cell 3.
+- Training: 500 updates in 143 minutes. The first loss was 0.61 (plain Qwen on our answers), the dev loss fell every check, and the adapter from update 450 was kept. No sign of overfitting.
+- My time estimate (about 40 minutes of training) was 3.5 times too optimistic: by the FLOP count, the GPU ran at roughly 10% of its peak speed, not the 40% I assumed (the L4 has fairly slow memory, and micro-batches of 4 keep it from staying busy). The memory estimate (6 to 7 GB) was right: 5.9 GB.
+- 9 examples (6 train, 3 dev) were longer than 2,048 tokens and skipped, not the 0 I expected. 0.2% of the data, so no effect on the result.
+- Exam: **81%** (41% before training, 98% for OpenAI). Format 100%, action accuracy 90%, over-calling 39% → 21%.
 
 ### 2026-11-29: Step 7 code (training loop)
 

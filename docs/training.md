@@ -25,6 +25,17 @@ python -m skylark_lora.scoring results/qwen3-1.7b_lora_r16.jsonl --details resul
 | `log.jsonl` | One line per update (train loss, learning rate, gradient length) and one per dev check |
 | `run_config.json` | Every setting and a summary: best update, best dev loss, minutes, peak GPU memory |
 
+## First run (2026-11-29)
+
+| | |
+|---|---|
+| GPU and time | NVIDIA L4, 143 minutes for 500 updates (including 10 dev checks); peak memory 5.9 GB |
+| Data used | 3,994 train and 397 dev examples; 9 were longer than 2,048 tokens and skipped |
+| Loss | First training loss 0.61 (plain Qwen); dev loss 0.071 at update 50, 0.0099 at update 450 (kept) |
+| Exam | **81%** (plain Qwen 41% zero-shot, 45% few-shot; OpenAI gpt-6.1-terra 98%); format compliance 100%, over-calling 21% |
+
+![Loss curves](../results/training/lora-r16_loss.png)
+
 ## Settings
 
 | Setting | Value |

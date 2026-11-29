@@ -38,3 +38,4 @@
 | 2026-11-29 | Examples over 2,048 tokens are skipped and counted, never cut | Cutting would remove the answer, which is the only part that is graded |
 | 2026-11-29 | No resume-after-crash; the best adapter is saved to Google Drive as training runs | One run is about an hour, so restarting is cheaper than extra code; Drive protects the best adapter |
 | 2026-11-29 | Exam with the adapter unmerged | Merging into bf16 weights rounds them; unmerged computes exactly what was trained |
+| 2026-11-29 | First adapter kept from update 450 (lowest dev loss, 0.0099); training needs an L4, A100 or G4, not a T4 | The dev loss was still falling slowly at the end, with no overfitting; a T4 has no fast bf16 support |

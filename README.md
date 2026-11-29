@@ -8,7 +8,7 @@ Final project for CSCI 6366 (Neural Networks and Deep Learning), George Washingt
 
 This project fine-tunes a small open model, **Qwen3-1.7B**, for that task using **LoRA (Low-Rank Adaptation) implemented from scratch in PyTorch** and verified against Hugging Face PEFT. It compares the fine-tuned model with prompting baselines and a commercial model on accuracy, latency and cost.
 
-**Results so far:** before fine-tuning, Qwen3-1.7B answers 41% of the 100 test cases correctly zero-shot and 45% few-shot, with 100% valid JSON. Its errors are judgment and knowledge (airport codes, dates, when to ask or decline), not formatting. A commercial model (OpenAI `gpt-6.1-terra`) scores 98% on the same test set.
+**Results so far:** before fine-tuning, Qwen3-1.7B answers 41% of the 100 test cases correctly zero-shot and 45% few-shot, with 100% valid JSON. Its errors are judgment and knowledge (airport codes, dates, when to ask or decline), not formatting. A commercial model (OpenAI `gpt-6.1-terra`) scores 98% on the same test set. **After LoRA fine-tuning** (6.4M trainable parameters, one L4 GPU, 143 minutes), Qwen3-1.7B scores **81%**.
 
 ## Team
 
@@ -38,8 +38,8 @@ No external dataset is used; all data was created for this project.
 | 4. Baselines: Qwen3-1.7B zero-/few-shot ([`notebooks/01_baselines.ipynb`](notebooks/01_baselines.ipynb)); OpenAI `gpt-6.1-terra` ([`docs/openai_baseline.md`](docs/openai_baseline.md)) | ✅ |
 | 5. Training data generator with 10 held-out airports | ✅ |
 | 6. LoRA from scratch, verified against PEFT ([`docs/lora.md`](docs/lora.md)) | ✅ |
-| 7. Training loop and fine-tuning ([`docs/training.md`](docs/training.md), [`notebooks/02_train.ipynb`](notebooks/02_train.ipynb)) | Code done; first run next |
-| 8. Evaluation and error analysis | |
+| 7. Training loop and fine-tuning ([`docs/training.md`](docs/training.md), [`notebooks/02_train.ipynb`](notebooks/02_train.ipynb)) | ✅ 81% (from 41%) |
+| 8. Evaluation and error analysis | Next |
 | 9. Ablations (rank, layers, data) | |
 
 Design decisions and their reasons: [`docs/decisions.md`](docs/decisions.md).
