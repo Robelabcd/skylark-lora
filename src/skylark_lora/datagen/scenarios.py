@@ -75,7 +75,6 @@ SEARCH_TEMPLATES = [
     "Show me flights from {o} to {d} {when}",
     "What's flying from {o} to {d} {when}",
     "Looking to get from {o} to {d} {when}",
-    "I have to be in {d} {when}, leaving from {o}. Any options?",
     "Search {o} to {d} {when} please",
     "Could you check flights {o} to {d} {when}",
     "Heading to {d} from {o} {when}. Can you look?",

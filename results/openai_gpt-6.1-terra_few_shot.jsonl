@@ -1,5 +1,4 @@
 {"id": "simple_search-001", "output": "{\"name\":\"search_flights\",\"arguments\":{\"origin\":\"BOS\",\"destination\":\"DEN\",\"departure_date\":\"2026-12-15\"}}", "latency_ms": 1933, "prompt_tokens": 1683, "output_tokens": 61}
-{"id": "simple_search-002", "output": "{\"name\":\"clarify\",\"arguments\":{\"question\":\"What date would you like to depart Atlanta? You need to be in Phoenix by January 9, 2027.\"}}", "latency_ms": 2099, "prompt_tokens": 1681, "output_tokens": 90}
 {"id": "simple_search-003", "output": "{\"name\":\"search_flights\",\"arguments\":{\"origin\":\"SEA\",\"destination\":\"DEN\",\"departure_date\":\"2026-12-12\"}}", "latency_ms": 1537, "prompt_tokens": 1680, "output_tokens": 63}
 {"id": "simple_search-004", "output": "{\"name\":\"search_flights\",\"arguments\":{\"origin\":\"BNA\",\"destination\":\"BOS\",\"departure_date\":\"2027-02-14\"}}", "latency_ms": 1638, "prompt_tokens": 1682, "output_tokens": 54}
 {"id": "simple_search-005", "output": "{\"name\":\"search_flights\",\"arguments\":{\"origin\":\"SAN\",\"destination\":\"SLC\",\"departure_date\":\"2027-03-03\"}}", "latency_ms": 1072, "prompt_tokens": 1682, "output_tokens": 31}

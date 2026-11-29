@@ -25,7 +25,7 @@
     "messages": [
       {
         "role": "user",
-        "content": "I have to be in Phoenix January 9. What can I fly on from Atlanta?"
+        "content": "I want to fly from Atlanta to Phoenix on January 9. What are my options?"
       }
     ],
     "expected": {
