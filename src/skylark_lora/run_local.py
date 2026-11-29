@@ -5,6 +5,9 @@ Run this on a GPU (Colab):
     python -m skylark_lora.run_local --model Qwen/Qwen3-1.7B \\
         --out results/qwen3-1.7b_zero_shot.jsonl
 
+With a trained LoRA adapter (Step 7), add --adapter path/to/best.safetensors.
+The adapter is kept unmerged, so the model computes exactly what was trained.
+
 Decoding is greedy (no randomness), so the same model gives the same answers.
 """
 
@@ -16,10 +19,16 @@ from typing import Any
 
 from skylark_lora.eval_set import load_eval_set
 from skylark_lora.predict import Generate, run_predictions
+from skylark_lora.prompting import build_prompt
 
 
-def load_generator(model_id: str, max_new_tokens: int = 256) -> Generate:
-    """Load a model and return a generate function. Imports torch only when used."""
+def load_generator(
+    model_id: str, max_new_tokens: int = 256, adapter: Path | None = None
+) -> Generate:
+    """Load a model (plus an optional LoRA adapter) and return a generate function.
+
+    Imports torch only when used.
+    """
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -27,15 +36,16 @@ def load_generator(model_id: str, max_new_tokens: int = 256) -> Generate:
     model = AutoModelForCausalLM.from_pretrained(
         model_id, dtype=torch.bfloat16, device_map="auto"
     )
+    if adapter is not None:
+        from skylark_lora.lora import add_lora, load_lora, read_lora_config
+
+        config = read_lora_config(adapter)
+        add_lora(model, config["targets"], r=config["r"], alpha=config["alpha"])
+        load_lora(model, adapter)
     model.eval()
 
     def generate(messages: list[dict[str, str]]) -> tuple[str, dict[str, Any]]:
-        prompt = tokenizer.apply_chat_template(
-            messages,
-            tokenize=False,
-            add_generation_prompt=True,
-            enable_thinking=False,  # Qwen3: answer directly, no reasoning trace
-        )
+        prompt = build_prompt(tokenizer, messages)
         inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
         with torch.no_grad():
             output = model.generate(
@@ -58,10 +68,14 @@ def main(argv: list[str] | None = None) -> None:
         "--out", type=Path, required=True, help="Predictions file (JSONL)"
     )
     parser.add_argument("--few-shot", action="store_true", help="Add worked examples")
+    parser.add_argument(
+        "--adapter", type=Path, help="LoRA adapter file (best.safetensors) to add"
+    )
     args = parser.parse_args(argv)
 
+    generate = load_generator(args.model, adapter=args.adapter)
     written = run_predictions(
-        load_eval_set(), load_generator(args.model), args.out, few_shot=args.few_shot
+        load_eval_set(), generate, args.out, few_shot=args.few_shot
     )
     print(f"Wrote {written} new answers to {args.out}")
 

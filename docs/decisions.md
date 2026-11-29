@@ -29,3 +29,12 @@
 | 2026-11-22 | Hand-written LoRA verified against PEFT on a tiny random Qwen3 model | Proves correctness (same outputs, merged weights and parameter count) in seconds on a CPU |
 | 2026-11-29 | OpenAI baseline: gpt-6.1-terra ($0.50 input / $2.50 output per 1M tokens) | Current, inexpensive model with no announced shutdown date; gpt-5-mini and gpt-5-nano shut down Dec 11, 2026 |
 | 2026-11-29 | Test case simple_search-002 reworded to "I want to fly from Atlanta to Phoenix on January 9. What are my options?"; the "I have to be in..." search template removed from the generator | Found in the OpenAI baseline review: "have to be in Phoenix January 9" can mean an arrival deadline, so the case had two defensible answers. Fixed before any LoRA results; that one case re-run for every baseline |
+| 2026-11-29 | Step 7 settings: 2 epochs, peak LR 2e-4 with 5% warmup and cosine decay, batch 16 (4 × 4 accumulation), max length 2,048, AdamW weight decay 0.01, gradient clipping 1.0, L4 GPU | Standard LoRA ranges; 500 updates fit in about an hour; batch 16 gives steady updates within L4 memory |
+| 2026-11-29 | Train and test with the zero-shot prompt, built by one shared function (`build_prompt`) | The model is tested on exactly the format it was trained on; the training data replaces in-prompt examples |
+| 2026-11-29 | Loss on answer tokens only (prompt and padding labelled -100); target ends with `<\|im_end\|>` | The prompt is ~99% of tokens and would drown the signal; the end token teaches the model to stop |
+| 2026-11-29 | Output-layer scores computed only at graded positions | Same loss as scoring every position, without ~7 GB of vocabulary scores and their gradient |
+| 2026-11-29 | Gradient accumulation weighted by the answer tokens of the whole 16-example group | Makes 4 micro-batches exactly equal to one batch of 16; plain per-micro-batch averaging over-weights short answers |
+| 2026-11-29 | Checkpoint chosen by dev loss (every 50 updates); the test set is used once, after training | Keeps the reported score an honest estimate on unseen questions |
+| 2026-11-29 | Examples over 2,048 tokens are skipped and counted, never cut | Cutting would remove the answer, which is the only part that is graded |
+| 2026-11-29 | No resume-after-crash; the best adapter is saved to Google Drive as training runs | One run is about an hour, so restarting is cheaper than extra code; Drive protects the best adapter |
+| 2026-11-29 | Exam with the adapter unmerged | Merging into bf16 weights rounds them; unmerged computes exactly what was trained |

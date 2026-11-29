@@ -107,5 +107,20 @@ def to_chat_messages(case: EvalCase, few_shot: bool = False) -> list[dict[str, s
     return messages
 
 
+def build_prompt(tokenizer: Any, messages: list[dict[str, str]]) -> str:
+    """Chat messages -> the exact prompt string an open model reads, ending at its turn.
+
+    Used by both the exam runner (run_local.py) and training (train_data.py), so a
+    model is always trained on exactly the prompt format it is tested on.
+    enable_thinking=False makes Qwen3 answer directly, without a reasoning trace.
+    """
+    return tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+
+
 def _tool_result(name: str, content: dict[str, Any]) -> str:
     return f"[Tool result: {name}]\n{json.dumps(content)}"

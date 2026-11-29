@@ -4,14 +4,13 @@ Read this first at the start of every session. Update it at the end of every ses
 
 ## Next session starts here
 
-**Step 7: training loop and first training run.** Start with the concepts (no code yet):
+**Step 7: first training run on Colab.** The code is built and tested (see the session log). Next:
 
-- How a training example becomes tokens: the prompt from `prompting.py` plus the expected call as the target.
-- Why the loss only counts the answer tokens (the prompt is masked out).
-- The loop: batches, AdamW on the LoRA parameters only, learning rate schedule, checkpoints, dev loss.
-- Then the first real run on Colab (L4 or A100), followed by scoring on the 100-case test set.
+1. Open `notebooks/02_train.ipynb` in Colab with an **L4** runtime and run the cells in order (roughly an hour).
+2. In the first five minutes check: trainable parameters = 6,422,528; the loss is falling; the time left is under about 1.5 hours.
+3. Download `lora_r16_results.zip`, unzip it into the repo, commit, and share the score and `run_config.json`.
 
-Step 7 settings proposed (not yet confirmed): 2 epochs keeping the best dev-loss checkpoint, learning rate 2e-4 with 5% warmup and cosine decay, batch 4 × 4 accumulation = 16, max length 2,048 tokens, L4 GPU.
+Step 7 settings (confirmed 2026-11-29): 2 epochs keeping the best dev-loss checkpoint, learning rate 2e-4 with 5% warmup and cosine decay, batch 4 × 4 accumulation = 16, max length 2,048 tokens, L4 GPU.
 
 Before starting: activate the environment and confirm `(.venv)` in the prompt (see Things to remember).
 
@@ -26,7 +25,7 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 | 4 | Baselines: prompt builder, model runners, Colab notebook; OpenAI baseline (Anjali) | ✅ Done |
 | 5 | Training data generator: 4,000 train + 400 dev, 10 held-out airports | ✅ Done |
 | 6 | LoRA from scratch, verified against PEFT | ✅ Done |
-| 7 | Training loop and first run | ⏭️ Next |
+| 7 | Training loop and first run | 🔄 Code done; first run next |
 | 8 | Evaluation and error analysis | |
 | 9 | Ablations (rank, layers, data size, paraphrasing) | |
 | 10 | Slides and demo (presentation **Dec 9**) | |
@@ -54,9 +53,21 @@ Main failure patterns: invented airport codes (Orlando → ORL), wrong dates (ye
 | Held-out airports | MSY, KEF, CUN, ADD, PIT, ANC, LIS, AMS, DUB, SAN (9 test cases use them) |
 | LoRA settings | q, k, v, o in all 28 blocks; r = 16, α = 32 (scaling 2), dropout 0.05 |
 | Trainable parameters | 6,422,528 (~0.4% of the model); adapter file ~26 MB |
-| Tests | 414 passing |
+| Tests | 435 passing |
+| Training run | 500 updates of 16 examples; adapter kept at the lowest dev loss |
 
 ## Session log
+
+### 2026-11-29: Step 7 code (training loop)
+
+- Wrote the explainer doc "Step 7 Explained: Training the LoRA Adapter, End to End" (in Claude) covering tokens, masking, loss, AdamW, the schedule, accumulation, memory, checkpoints and the time estimate.
+- `prompting.build_prompt`: one function now builds the prompt for both the exam and training, so they can't drift apart.
+- `train_data.py`: prompt masked with -100, answer = expected call + `<|im_end|>`, right padding, long examples skipped (never cut).
+- `train.py`: hand-written loop; answer-only output scores (same loss, far less memory); exact token-weighted gradient accumulation; AdamW on A and B only; warmup + cosine; dev loss every 50 updates; best adapter saved; `log.jsonl` and `run_config.json`.
+- `run_local.py --adapter`: the exam with the trained adapter (unmerged).
+- `lora.read_lora_config`: reads an adapter's saved settings.
+- 21 new tests (435 total). Breaking the code on purpose in 9 ways made a test fail every time.
+- `notebooks/02_train.ipynb`: GPU check, Drive, data, one example with the real tokenizer, train, loss plot, exam, score, download.
 
 ### 2026-11-23 to 2026-11-29: Deliverable II, OpenAI baseline, test-set fix
 
@@ -109,6 +120,8 @@ Main failure patterns: invented airport codes (Orlando → ORL), wrong dates (ye
 - Rebuild training data with `python -m skylark_lora.datagen.build`.
 - Secrets live only in `.env` (⚙️ tab) and Colab Secrets, never in `.env.example` or code.
 - Baseline notebook: https://colab.research.google.com/github/Robelabcd/skylark-lora/blob/main/notebooks/01_baselines.ipynb
+- Training notebook: https://colab.research.google.com/github/Robelabcd/skylark-lora/blob/main/notebooks/02_train.ipynb
+- The trained adapter (`best.safetensors`) stays on Google Drive (`MyDrive/skylark-lora/runs/`); `*.safetensors` files are never committed.
 - Every decision and its reason goes in `docs/decisions.md`.
 - In Colab, check cell 1 shows a GPU name before running; `nvidia-smi: command not found` means you're on CPU.
 - Delete downloaded files after using them (`rm ~/Downloads/baseline_results*.zip`), so the next download isn't saved as "(1)" and the old file used by mistake.

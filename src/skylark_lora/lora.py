@@ -155,17 +155,23 @@ def save_lora(model: nn.Module, path: str | Path, config: dict) -> None:
     )
 
 
+def read_lora_config(path: str | Path) -> dict:
+    """The settings saved with an adapter (r, alpha, targets, ...), without loading weights."""
+    from safetensors import safe_open
+
+    with safe_open(str(path), framework="pt") as f:
+        return json.loads(f.metadata()["lora_config"])
+
+
 def load_lora(model: nn.Module, path: str | Path) -> dict:
     """Load adapter weights into a model that already has add_lora() applied.
 
     Returns the saved config. Raises if any adapter weight is missing or extra,
     or if the saved r and alpha differ from the model's.
     """
-    from safetensors import safe_open
     from safetensors.torch import load_file
 
-    with safe_open(str(path), framework="pt") as f:
-        config = json.loads(f.metadata()["lora_config"])
+    config = read_lora_config(path)
     for layer in lora_layers(model):
         if (layer.r, layer.alpha) != (config["r"], config["alpha"]):
             raise ValueError(

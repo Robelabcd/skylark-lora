@@ -38,7 +38,7 @@ No external dataset is used; all data was created for this project.
 | 4. Baselines: Qwen3-1.7B zero-/few-shot ([`notebooks/01_baselines.ipynb`](notebooks/01_baselines.ipynb)); OpenAI `gpt-6.1-terra` ([`docs/openai_baseline.md`](docs/openai_baseline.md)) | ✅ |
 | 5. Training data generator with 10 held-out airports | ✅ |
 | 6. LoRA from scratch, verified against PEFT ([`docs/lora.md`](docs/lora.md)) | ✅ |
-| 7. Training loop and fine-tuning | In progress |
+| 7. Training loop and fine-tuning ([`docs/training.md`](docs/training.md), [`notebooks/02_train.ipynb`](notebooks/02_train.ipynb)) | Code done; first run next |
 | 8. Evaluation and error analysis | |
 | 9. Ablations (rank, layers, data) | |
 
@@ -47,8 +47,8 @@ Design decisions and their reasons: [`docs/decisions.md`](docs/decisions.md).
 ## Repository layout
 
 ```
-src/skylark_lora/   tools, test-set format, scorer, prompts, runners, data generator, LoRA
-tests/              automated tests (414)
+src/skylark_lora/   tools, test-set format, scorer, prompts, runners, data generator, LoRA, training loop
+tests/              automated tests (435)
 notebooks/          Colab notebooks (thin; all logic lives in src/)
 data/eval/          the test set (committed); generated training data is not committed
 docs/               design documents and decision log
