@@ -27,3 +27,4 @@
 | 2026-11-22 | LoRA on attention q, k, v, o in all 28 blocks; r = 16, alpha = 32, dropout 0.05 | Classic setup, ~6.4M trainable parameters (~0.4%); feed-forward layers and ranks 4/8 become Step 9 ablations |
 | 2026-11-22 | Base model in bf16 on an L4/A100, adapters in fp32; no 4-bit QLoRA | 1.7B fits without quantization; keeps the hand-written layer simple and exactly comparable to PEFT |
 | 2026-11-22 | Hand-written LoRA verified against PEFT on a tiny random Qwen3 model | Proves correctness (same outputs, merged weights and parameter count) in seconds on a CPU |
+| 2026-11-29 | OpenAI baseline: gpt-6.1-terra ($0.50 input / $2.50 output per 1M tokens) | Current, inexpensive model with no announced shutdown date; gpt-5-mini and gpt-5-nano shut down Dec 11, 2026 |
