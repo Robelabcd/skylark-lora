@@ -5,12 +5,15 @@ import json
 import pytest
 
 from skylark_lora.analysis import (
+    RESULTS,
     RUNS,
     TRAINED,
     build_summary,
     check_labels,
     count_matching,
+    fresh_summary,
     group_counts,
+    group_progress,
     held_out_case_ids,
     load_labels,
     mcnemar_exact,
@@ -187,7 +190,9 @@ def test_travellers_early_vs_late_phrasing():
 
 def test_summary_matches_the_committed_results():
     summary = build_summary()
-    assert set(summary["runs"]) == set(RUNS)
+    first_five = list(RUNS)[:5]
+    assert list(summary["runs"]) == first_five
+    assert summary["experiments"] == {}
     assert summary["runs"][TRAINED]["accuracy"] == 0.81
     effect = summary["training_effect"]
     assert effect["counts"] == {
@@ -202,6 +207,9 @@ def test_summary_matches_the_committed_results():
     assert data["examples"] == 4000
     assert data["held_out_codes_in_answers"] == 0
     assert data["travellers"]["stated_early_in_the_sentence"] == 0
+    v2 = summary["training_data_v2"]
+    assert v2["travellers"]["stated_early_in_the_sentence"] > 150
+    assert v2["held_out_codes_in_answers"] == 0
 
 
 def test_charts_are_drawn(tmp_path):
@@ -209,5 +217,63 @@ def test_charts_are_drawn(tmp_path):
     from skylark_lora.analysis import draw_charts
 
     paths = draw_charts(build_summary(), tmp_path)
-    assert [p.name for p in paths] == ["category_accuracy.png", "failure_groups.png"]
+    assert [p.name for p in paths] == [
+        "category_accuracy.png",
+        "failure_groups.png",
+        "runs_accuracy.png",
+    ]
     assert all(p.stat().st_size > 10_000 for p in paths)
+
+
+# ---------- Step 9: experiments and fresh cases ----------
+
+
+def test_group_progress_counts_labelled_failures_now_right():
+    labels = {
+        "groups": {"g1": "One", "g2": "Two"},
+        "labels": {"a": {"group": "g1"}, "b": {"group": "g1"}, "c": {"group": "g2"}},
+    }
+    results = [result("a", True), result("b", False), result("c", True)]
+    assert group_progress(labels, results) == [
+        {"group": "g1", "description": "One", "count": 2, "now_right": 1},
+        {"group": "g2", "description": "Two", "count": 1, "now_right": 1},
+    ]
+
+
+def test_a_new_run_is_compared_with_the_first_adapter(tmp_path):
+    for name in list(RUNS.values())[:5]:
+        (tmp_path / name).write_text((RESULTS / name).read_text())
+    same_answers = (RESULTS / RUNS[TRAINED]).read_text()
+    (tmp_path / RUNS["LoRA r16, data v2"]).write_text(same_answers)
+    summary = build_summary(results_dir=tmp_path)
+    experiment = summary["experiments"]["LoRA r16, data v2"]
+    assert experiment["counts"]["fixed"] == 0 and experiment["counts"]["broken"] == 0
+    assert experiment["mcnemar_p"] == 1.0
+    assert sum(g["now_right"] for g in experiment["labelled_failures"]) == 0
+    assert sum(g["count"] for g in experiment["labelled_failures"]) == 19
+
+
+def test_fresh_summary(tmp_path):
+    test_cases = json.loads(
+        (RESULTS.parent / "data" / "eval" / "test_set.json").read_text()
+    )
+    fresh = []
+    for i, case in enumerate(test_cases[:2]):
+        fresh.append({**case, "id": f"{case['category']}-{101 + i}"})
+    fresh_path = tmp_path / "fresh_set.json"
+    fresh_path.write_text(json.dumps(fresh))
+    assert fresh_summary(tmp_path / "missing.json", tmp_path) is None
+
+    answers = [json.dumps(case["expected"]) for case in fresh]
+    right = "\n".join(
+        json.dumps({"id": c["id"], "output": a}) for c, a in zip(fresh, answers)
+    )
+    wrong = "\n".join(json.dumps({"id": c["id"], "output": "no"}) for c in fresh)
+    (tmp_path / RUNS[TRAINED]).write_text(wrong + "\n")
+    (tmp_path / RUNS["LoRA r16, data v2"]).write_text(right + "\n")
+    summary = fresh_summary(fresh_path, tmp_path)
+    assert summary["cases"] == 2
+    assert summary["user_messages_also_in_training"] == {"v1": 0, "v2": 0}
+    assert summary["runs"][TRAINED]["accuracy"] == 0.0
+    assert summary["runs"]["LoRA r16, data v2"]["accuracy"] == 1.0
+    assert summary["vs_first_adapter"]["LoRA r16, data v2"]["counts"]["fixed"] == 2

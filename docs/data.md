@@ -54,3 +54,22 @@ Accuracy on these nine cases shows whether the model learned to map cities to co
 
 - Wording comes from templates, while the test set is human-written. Paraphrasing with an open-weight teacher model is the planned stretch, and a planned ablation.
 - No children or infants, no flexible-date search, no multi-city trips: the tool contract doesn't support them.
+
+## Data v2 (Step 9)
+
+`python -m skylark_lora.datagen.build --version v2` writes `data/train_v2/`. It fills the three gaps found in the error analysis (`docs/error_analysis.md`) and changes nothing else: same categories, same proportions, same 4,000 + 400 examples, same seed. The v1 builders are untouched; a test checks that v1 is byte-for-byte the data the first adapter was trained on.
+
+| Gap in v1 | What v2 adds | Balanced by |
+|---|---|---|
+| The number of travellers only ever tacked on after the route and date | Counts woven into the sentence: "We're 3 adults flying…", "My sister and I need to fly…", "Looking for 4 seats from…"; solo travellers ("Just me, …") get no `adults` | v1's tacked-on phrasings stay |
+| Price words never in a first message | "Cheapest flights from X to Y on …" → `search_flights` (no price argument exists) | "Cheapest flights from X to Y in a few weeks" (no exact date) → `clarify` |
+| Few phrasings for clarify situations | New phrasings for no date, a vague return ("and coming back afterward"), a booking without a fare, an unclear cancellation | The same phrasings with the missing part supplied → act |
+
+| Measure (training set) | v1 | v2 |
+|---|---|---|
+| Searches stating the number of travellers | 264 of 1,720 | 447 of 1,720 |
+| … at the start of the sentence | 0 | 205 |
+| Price words in a first message | 0 | 239 |
+| Held-out airport codes in answers | 0 | 0 |
+
+The new sentences are written from scratch. The generator still rejects any test-set sentence, but some v2 patterns ("Two of us…") are similar in kind to test phrasings, because they were designed from the test-set failures. That is why v2 is also scored on fresh hand-written cases.

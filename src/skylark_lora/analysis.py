@@ -43,8 +43,15 @@ RUNS = {
     "Qwen + LoRA r16": "qwen3-1.7b_lora_r16.jsonl",
     "OpenAI zero-shot": "openai_gpt-6.1-terra_zero_shot.jsonl",
     "OpenAI few-shot": "openai_gpt-6.1-terra_few_shot.jsonl",
+    # Step 9 runs (included once their predictions exist):
+    "LoRA r16, data v2": "qwen3-1.7b_lora_r16_v2.jsonl",
+    "LoRA r16, 1,000 examples": "qwen3-1.7b_lora_r16_n1000.jsonl",
+    "LoRA r4": "qwen3-1.7b_lora_r4.jsonl",
 }
 BASELINE, TRAINED, REFERENCE = "Qwen zero-shot", "Qwen + LoRA r16", "OpenAI zero-shot"
+EXPERIMENTS = ["LoRA r16, data v2", "LoRA r16, 1,000 examples", "LoRA r4"]
+FRESH_SET = ROOT / "data" / "eval" / "fresh_set.json"
+FRESH_RESULTS = RESULTS / "fresh"
 
 # Phrasings behind the failures, checked against the training data.
 # (name, regular expression, which user message to search: "first" or "any")
@@ -178,6 +185,26 @@ def check_labels(labels: dict[str, Any], failed_ids: list[str]) -> None:
         raise ValueError(f"labels out of date: missing {missing}, not failures {extra}")
 
 
+def group_progress(
+    labels: dict[str, Any], results: list[CaseResult]
+) -> list[dict[str, Any]]:
+    """For another run: how many of each group's labelled failures it now gets right."""
+    correct = {r.id: r.correct for r in results}
+    out = []
+    for group, description in labels["groups"].items():
+        ids = sorted(c for c, lab in labels["labels"].items() if lab["group"] == group)
+        if ids:
+            out.append(
+                {
+                    "group": group,
+                    "description": description,
+                    "count": len(ids),
+                    "now_right": sum(correct[c] for c in ids),
+                }
+            )
+    return out
+
+
 def group_counts(labels: dict[str, Any]) -> list[tuple[str, int]]:
     counts = Counter(lab["group"] for lab in labels["labels"].values())
     return [(group, counts[group]) for group in labels["groups"] if counts[group]]
@@ -214,7 +241,7 @@ def count_matching(
 TRAVELLERS = re.compile(
     r"\b(\d|two|three|four|five|six|seven|eight|nine)\s+"
     r"(adults|seats|tickets|people|passengers|travell?ers)\b"
-    r"|\bof us\b|\bpartner and i\b",
+    r"|\bof us\b|\bmy \w+ and i\b|\bme and my\b|\bparty of\b",
     re.IGNORECASE,
 )
 
@@ -265,12 +292,75 @@ def held_out_in_training(examples: list[dict[str, Any]]) -> int:
     )
 
 
-def training_examples() -> list[dict[str, Any]]:
+def training_examples(version: str = "v1") -> list[dict[str, Any]]:
     """The exact 4,000 training examples (rebuilt from seed 6366, as in build.py)."""
     from skylark_lora.datagen.build import exam_user_messages, generate
 
-    examples, _ = generate(4000, 6366, "train", exam_user_messages(), set())
+    examples, _ = generate(4000, 6366, "train", exam_user_messages(), set(), version)
     return examples
+
+
+def coverage(
+    examples: list[dict[str, Any]], results: list[CaseResult]
+) -> dict[str, Any]:
+    return {
+        "examples": len(examples),
+        "travellers": travellers_coverage(examples),
+        "travellers_in_test": travellers_in_test(results),
+        "held_out_codes_in_answers": held_out_in_training(examples),
+        "phrasings": [
+            {"check": name, "where": where, **count_matching(examples, pattern, where)}
+            for name, pattern, where in COVERAGE_CHECKS
+        ],
+    }
+
+
+def fresh_summary(
+    fresh_set: Path = FRESH_SET, fresh_results: Path = FRESH_RESULTS
+) -> dict[str, Any] | None:
+    """Scores on the fresh hand-written cases (Step 9), if the set and any runs exist."""
+    if not fresh_set.exists():
+        return None
+    from skylark_lora.datagen.build import normalize
+    from skylark_lora.eval_set import load_eval_set
+
+    cases = load_eval_set(fresh_set)
+    messages = {
+        normalize(m.content) for c in cases for m in c.messages if m.role == "user"
+    }
+    overlap = {}
+    for version in ("v1", "v2"):
+        train = training_examples(version)
+        seen = {
+            normalize(m["content"])
+            for e in train
+            for m in e["messages"]
+            if m["role"] == "user"
+        }
+        overlap[version] = len(messages & seen)
+    runs, scored = {}, {}
+    for name, filename in RUNS.items():
+        path = fresh_results / filename
+        if path.exists():
+            results, summary = score_file(path, fresh_set)
+            scored[name] = results
+            low, high = wilson_interval(sum(r.correct for r in results), len(results))
+            runs[name] = {
+                "accuracy": summary["accuracy"],
+                "range_95": [round(low, 3), round(high, 3)],
+                "over_calling": summary["over_calling"],
+            }
+    comparisons = {
+        name: paired(scored[TRAINED], scored[name])
+        for name in EXPERIMENTS
+        if TRAINED in scored and name in scored
+    }
+    return {
+        "cases": len(cases),
+        "user_messages_also_in_training": overlap,
+        "runs": runs,
+        "vs_first_adapter": comparisons,
+    }
 
 
 # ---------- The report ----------
@@ -305,8 +395,15 @@ def build_summary(
     labels = load_labels(labels_path)
     check_labels(labels, failed)
 
-    examples = training_examples()
-    return {
+    experiments = {
+        name: {
+            **paired(scored[TRAINED], scored[name]),
+            "labelled_failures": group_progress(labels, scored[name]),
+        }
+        for name in EXPERIMENTS
+        if name in scored
+    }
+    summary = {
         "runs": runs,
         "training_effect": {
             "before": BASELINE,
@@ -328,21 +425,14 @@ def build_summary(
             }
             for group, count in group_counts(labels)
         ],
-        "training_data": {
-            "examples": len(examples),
-            "travellers": travellers_coverage(examples),
-            "travellers_in_test": travellers_in_test(scored[TRAINED]),
-            "held_out_codes_in_answers": held_out_in_training(examples),
-            "phrasings": [
-                {
-                    "check": name,
-                    "where": where,
-                    **count_matching(examples, pattern, where),
-                }
-                for name, pattern, where in COVERAGE_CHECKS
-            ],
-        },
+        "training_data": coverage(training_examples("v1"), scored[TRAINED]),
+        "training_data_v2": coverage(training_examples("v2"), scored[TRAINED]),
+        "experiments": experiments,
     }
+    fresh = fresh_summary()
+    if fresh is not None:
+        summary["fresh"] = fresh
+    return summary
 
 
 def format_report(summary: dict[str, Any]) -> str:
@@ -392,6 +482,57 @@ def format_report(summary: dict[str, Any]) -> str:
     )
     for check in data["phrasings"]:
         lines.append(f"  {check['count']:>4}  {check['check']}")
+
+    v2 = summary["training_data_v2"]
+    lines += [
+        "",
+        f"Training data v2 ({v2['examples']} examples)",
+        (
+            f"  searches stating the number of travellers: "
+            f"{v2['travellers']['with_adults']} of {v2['travellers']['searches']} "
+            f"({v2['travellers']['stated_early_in_the_sentence']} at the start of the sentence)"
+        ),
+        f"  held-out airport codes in answers: {v2['held_out_codes_in_answers']}",
+    ]
+    for check in v2["phrasings"]:
+        lines.append(f"  {check['count']:>4}  {check['check']}")
+
+    for name, experiment in summary["experiments"].items():
+        counts = experiment["counts"]
+        lines += [
+            "",
+            f"{name} vs {TRAINED}",
+            (
+                f"  accuracy {summary['runs'][name]['accuracy']:.0%} "
+                f"(vs {summary['runs'][TRAINED]['accuracy']:.0%}); "
+                f"fixed {counts['fixed']}, broken {counts['broken']}, "
+                f"McNemar p = {experiment['mcnemar_p']:.2g}"
+            ),
+        ]
+        if experiment["ids"]["broken"]:
+            lines.append(f"  broken: {', '.join(experiment['ids']['broken'])}")
+        for group in experiment["labelled_failures"]:
+            lines.append(
+                f"  {group['now_right']}/{group['count']} now right  {group['description']}"
+            )
+
+    fresh = summary.get("fresh")
+    if fresh:
+        overlap = fresh["user_messages_also_in_training"]
+        lines += [
+            "",
+            f"Fresh hand-written cases ({fresh['cases']})",
+            f"  messages also in training data: v1 {overlap['v1']}, v2 {overlap['v2']}",
+        ]
+        for name, run in fresh["runs"].items():
+            low, high = run["range_95"]
+            lines.append(f"  {name:<26} {run['accuracy']:.0%}  ({low:.0%}-{high:.0%})")
+        for name, comparison in fresh["vs_first_adapter"].items():
+            counts = comparison["counts"]
+            lines.append(
+                f"  {name} vs {TRAINED}: fixed {counts['fixed']}, broken {counts['broken']}, "
+                f"McNemar p = {comparison['mcnemar_p']:.2g}"
+            )
     return "\n".join(lines)
 
 
@@ -497,7 +638,41 @@ def draw_charts(summary: dict[str, Any], out_dir: Path = ANALYSIS_DIR) -> list[P
     groups_path = out_dir / "failure_groups.png"
     fig.savefig(groups_path)
     plt.close(fig)
-    return [category_path, groups_path]
+
+    # 3. Every run's accuracy with its 95% range.
+    names = list(runs)
+    fig, ax = plt.subplots(figsize=(9, 0.5 * len(names) + 1.6), dpi=150)
+    for k, name in enumerate(names):
+        accuracy = 100 * runs[name]["accuracy"]
+        low, high = (100 * v for v in runs[name]["range_95"])
+        color = (
+            COLORS[REFERENCE]
+            if name.startswith("OpenAI")
+            else COLORS[TRAINED]
+            if "LoRA" in name
+            else COLORS[BASELINE]
+        )
+        ax.plot([low, high], [k, k], color=MUTED, linewidth=1.5, solid_capstyle="butt")
+        ax.plot([accuracy], [k], "o", color=color, markersize=8)
+        ax.text(high + 1.5, k, f"{accuracy:.0f}%", va="center", color=TEXT, fontsize=9)
+    ax.set_yticks(range(len(names)), names, color=TEXT)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 108)
+    ax.set_xlabel("Accuracy on the 100 test cases (line: 95% range)", color=MUTED)
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    _style(ax)
+    ax.set_title(
+        "Every run on the same exam, with its uncertainty",
+        loc="left",
+        color=TEXT,
+        fontsize=12,
+    )
+    fig.tight_layout()
+    runs_path = out_dir / "runs_accuracy.png"
+    fig.savefig(runs_path)
+    plt.close(fig)
+    return [category_path, groups_path, runs_path]
 
 
 def main(argv: list[str] | None = None) -> None:

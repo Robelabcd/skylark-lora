@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from skylark_lora.eval_set import load_eval_set
+from skylark_lora.eval_set import EVAL_SET_PATH, load_eval_set
 from skylark_lora.predict import Generate, run_predictions
 
 MAX_ATTEMPTS = 3
@@ -52,6 +52,12 @@ def main(argv: list[str] | None = None) -> None:
         "--out", type=Path, required=True, help="Predictions file (JSONL)"
     )
     parser.add_argument("--few-shot", action="store_true", help="Add worked examples")
+    parser.add_argument(
+        "--test-file",
+        type=Path,
+        default=EVAL_SET_PATH,
+        help="test cases to use (default: data/eval/test_set.json)",
+    )
     args = parser.parse_args(argv)
 
     from dotenv import load_dotenv
@@ -60,7 +66,7 @@ def main(argv: list[str] | None = None) -> None:
     load_dotenv()
     generate = make_generator(OpenAI(), args.model)
     written = run_predictions(
-        load_eval_set(), generate, args.out, few_shot=args.few_shot
+        load_eval_set(args.test_file), generate, args.out, few_shot=args.few_shot
     )
     print(f"Wrote {written} new answers to {args.out}")
 

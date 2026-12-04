@@ -43,3 +43,7 @@
 | 2026-12-04 | Failure groups are human labels kept in a file (`failure_labels.json`), checked by code to cover exactly the failed cases | Grouping is judgment; writing it down makes it reviewable and keeps it in sync with the results |
 | 2026-12-04 | Data v2 fixes the gaps found in Step 8 but keeps the 10 held-out airports out | Tests whether the failures are data gaps, while keeping a fair generalization slice |
 | 2026-12-04 | v2 also scored on fresh hand-written cases (Anjali) if they arrive by Dec 5; otherwise the gain is reported with a note | The gaps were found on the test set, so a v2 gain on the same cases is optimistic |
+| 2026-12-04 | Data v2 lives in a separate module and reuses the v1 builders; v1 is fingerprinted by a test | Every earlier result stays reproducible, and v1 cannot drift by accident |
+| 2026-12-04 | v2 keeps the size (4,000), category mix and seed of v1 | The v1-versus-v2 comparison then changes what the data says, not how much there is |
+| 2026-12-04 | Every new "ask" scenario in v2 has a complete counterpart that must be acted on | Prevents trading over-calling for over-asking |
+| 2026-12-04 | Step 9 runs: data v2, then 1,000 examples, then rank 4 if time allows; alpha = 2 × rank in every run | Data v2 tests the main claim; the other two answer common questions cheaply; constant scaling isolates rank |

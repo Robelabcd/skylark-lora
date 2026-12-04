@@ -19,7 +19,12 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from skylark_lora.eval_set import CATEGORY_TARGETS, EvalCase, load_eval_set
+from skylark_lora.eval_set import (
+    CATEGORY_TARGETS,
+    EVAL_SET_PATH,
+    EvalCase,
+    load_eval_set,
+)
 from skylark_lora.tools import OUTCOMES, TOOLS, validate_call
 
 _TOOL_CALL_TAG = re.compile(r"^<tool_call>\s*(.*?)\s*</tool_call>$", re.DOTALL)
@@ -222,8 +227,10 @@ def load_predictions(path: Path) -> dict[str, str]:
     return outputs
 
 
-def score_file(path: Path) -> tuple[list[CaseResult], dict[str, Any]]:
-    results = score_all(load_eval_set(), load_predictions(path))
+def score_file(
+    path: Path, test_file: Path = EVAL_SET_PATH
+) -> tuple[list[CaseResult], dict[str, Any]]:
+    results = score_all(load_eval_set(test_file), load_predictions(path))
     return results, summarize(results)
 
 
@@ -235,9 +242,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--details", type=Path, help="Write per-case results (JSONL) here"
     )
+    parser.add_argument(
+        "--test-file",
+        type=Path,
+        default=EVAL_SET_PATH,
+        help="test cases to use (default: data/eval/test_set.json)",
+    )
     args = parser.parse_args(argv)
 
-    results, summary = score_file(args.predictions)
+    results, summary = score_file(args.predictions, args.test_file)
     print(json.dumps(summary, indent=2))
     if args.details:
         lines = (json.dumps(asdict(r), ensure_ascii=False) for r in results)

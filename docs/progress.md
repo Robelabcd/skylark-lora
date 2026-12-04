@@ -4,14 +4,15 @@ Read this first at the start of every session. Update it at the end of every ses
 
 ## Next session starts here
 
-**Step 9: data v2 and ablations.** Step 8 found that most failures trace to gaps in the generated data (see `docs/error_analysis.md`). Plan (presentation **Wed Dec 9**):
+**Step 9: training runs on Colab.** The code is built and tested: data v2, the notebook's run settings, `--test-file`, and the analysis of new runs. Next:
 
-1. **Data v2**: fix the gaps (traveller counts woven into the sentence, price words in first messages, more clarify cases balanced with complete requests). Keep the 10 held-out airports out. Retrain with the same settings (about 2.4 h on an L4).
-2. **Data size**: train on 1,000 examples instead of 4,000 (about 40 min).
-3. **Rank 4** instead of 16, only if GPU time allows.
-4. Score v2 on the 100-case test set **and** on Anjali's fresh hand-written cases (requested Dec 4, due Saturday evening). If the fresh cases don't arrive, report the v2 gain with a clear note that the fixes were informed by the test set.
+1. **Run 1, data v2:** in `notebooks/02_train.ipynb` cell 0, keep `RUN_NAME = "lora-r16-v2"`, `DATA_VERSION = "v2"`, `LIMIT = None`, `RANK = 16`. Run all cells (about 2.4 h on an L4).
+2. **Run 2, data size:** `RUN_NAME = "lora-r16-n1000"`, `DATA_VERSION = "v1"`, `LIMIT = 1000`, `RANK = 16` (about 40 min).
+3. **Run 3, rank 4** (if time): `RUN_NAME = "lora-r4"`, `DATA_VERSION = "v1"`, `LIMIT = None`, `RANK = 4`.
+4. After each run: unzip `<run>_results.zip` into the repo, commit, then `python -m skylark_lora.analysis --charts`.
+5. When Anjali's `data/eval/fresh_set.json` is merged: run notebook cells 0 to 4, then cell 11 (all adapters on the fresh cases). She runs OpenAI on it with `run_openai --test-file data/eval/fresh_set.json --out results/fresh/openai_gpt-6.1-terra_zero_shot.jsonl`.
 
-Schedule: Sat Dec 5 data v2 + run 1; Sun Dec 6 runs 2 (and 3), scoring; Mon Dec 7 slides and demo; Tue Dec 8 rehearsal.
+Schedule: Sat Dec 5 runs 1 and 2; Sun Dec 6 run 3 (if a GPU is free), fresh cases, analysis; Mon Dec 7 slides and demo; Tue Dec 8 rehearsal.
 
 Before starting: activate the environment and confirm `(.venv)` in the prompt (see Things to remember).
 
@@ -28,7 +29,7 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 | 6 | LoRA from scratch, verified against PEFT | ✅ Done |
 | 7 | Training loop and first run | ✅ Done: 81% |
 | 8 | Evaluation and error analysis | ✅ Done |
-| 9 | Data v2 and ablations (data size, rank) | ⏭️ Next |
+| 9 | Data v2 and ablations (data size, rank) | 🔄 Code done; runs next |
 | 10 | Slides and demo (presentation **Dec 9**) | |
 
 ## Results so far
@@ -57,10 +58,20 @@ Main failure patterns: invented airport codes (Orlando → ORL), wrong dates (ye
 | Held-out airports | MSY, KEF, CUN, ADD, PIT, ANC, LIS, AMS, DUB, SAN (9 test cases use them) |
 | LoRA settings | q, k, v, o in all 28 blocks; r = 16, α = 32 (scaling 2), dropout 0.05 |
 | Trainable parameters | 6,422,528 (~0.4% of the model); adapter file ~26 MB |
-| Tests | 449 passing |
+| Tests | 463 passing |
 | First training run | L4, 143 min, peak GPU memory 5.9 GB; dev loss 0.071 → 0.0099 (best at update 450 of 500); 3,994 train / 397 dev used, 9 skipped for length |
 
 ## Session log
+
+### 2026-12-04: Step 9 code (data v2)
+
+- `datagen/scenarios_v2.py`: v2 = the v1 builders plus new scenarios for the three Step 8 gaps (travellers woven into the sentence, price words in first messages, more clarify phrasings), each balanced with complete requests. Same categories, mix, size and seed. `build.py --version v2` writes `data/train_v2/`.
+- v1 is unchanged: a test checks its SHA-256 fingerprint against the data that trained the first adapter.
+- v2 coverage: travellers stated in 447 of 1,720 searches (205 at the start of the sentence, v1: 0); price words in 239 first messages (v1: 0); held-out airports still 0.
+- `--test-file` for `run_local`, `run_openai` and `scoring`, for Anjali's fresh cases.
+- `analysis.py`: new runs are compared with the first adapter (fixed/broken, McNemar, how many of the 19 labelled failures each fixes), v2 data coverage, fresh-case scores, and a third chart (every run with its 95% range).
+- Notebook: cell 0 chooses the run (name, data version, example limit, rank); cell 11 runs every saved adapter on the fresh cases.
+- 14 new tests (463 total); 6 deliberate bugs were all caught.
 
 ### 2026-12-04: Step 8 error analysis
 

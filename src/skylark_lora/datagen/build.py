@@ -20,10 +20,13 @@ from pathlib import Path
 from pydantic import Field
 
 from skylark_lora.datagen.scenarios import BUILDERS, MIX
+from skylark_lora.datagen.scenarios_v2 import V2_BUILDERS
 from skylark_lora.eval_set import EvalCase, load_eval_set
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT_DIR = ROOT / "data" / "train"
+OUT_DIRS = {"v1": OUT_DIR, "v2": ROOT / "data" / "train_v2"}
+BUILDERS_BY_VERSION = {"v1": BUILDERS, "v2": V2_BUILDERS}
 
 
 class TrainCase(EvalCase):
@@ -46,13 +49,20 @@ def exam_user_messages() -> set[str]:
 
 
 def generate(
-    n: int, seed: int, split: str, forbidden: set[str], seen: set[str] | None = None
+    n: int,
+    seed: int,
+    split: str,
+    forbidden: set[str],
+    seen: set[str] | None = None,
+    version: str = "v1",
 ) -> tuple[list[dict], Counter]:
     """n checked examples in the MIX proportions.
 
     forbidden: normalized user messages that must not appear (the test set's).
     seen: conversations already used (e.g. by the training set), so dev never repeats one.
+    version: "v1" (the original data) or "v2" (Step 9: fills the gaps Step 8 found).
     """
+    builders = BUILDERS_BY_VERSION[version]
     rng = random.Random(seed)
     targets = {cat: round(n * share) for cat, share in MIX.items()}
     targets[max(targets, key=targets.get)] += n - sum(targets.values())
@@ -67,7 +77,7 @@ def generate(
                 raise RuntimeError(
                     f"could not generate enough distinct {category} examples"
                 )
-            raw = BUILDERS[category](rng)
+            raw = builders[category](rng)
             user_messages = [
                 normalize(m["content"]) for m in raw["messages"] if m["role"] == "user"
             ]
@@ -110,16 +120,27 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--train", type=int, default=4000)
     parser.add_argument("--dev", type=int, default=400)
     parser.add_argument("--seed", type=int, default=6366)
-    parser.add_argument("--out", type=Path, default=OUT_DIR)
+    parser.add_argument("--version", choices=sorted(OUT_DIRS), default="v1")
+    parser.add_argument(
+        "--out", type=Path, help="output folder (default: data/train or data/train_v2)"
+    )
     args = parser.parse_args(argv)
 
+    out = args.out or OUT_DIRS[args.version]
     forbidden = exam_user_messages()
     seen: set[str] = set()
-    train, train_stats = generate(args.train, args.seed, "train", forbidden, seen)
-    dev, dev_stats = generate(args.dev, args.seed + 1, "dev", forbidden, seen)
+    train, train_stats = generate(
+        args.train, args.seed, "train", forbidden, seen, args.version
+    )
+    dev, dev_stats = generate(
+        args.dev, args.seed + 1, "dev", forbidden, seen, args.version
+    )
 
-    write_jsonl(args.out / "train.jsonl", train)
-    write_jsonl(args.out / "dev.jsonl", dev)
+    write_jsonl(out / "train.jsonl", train)
+    write_jsonl(out / "dev.jsonl", dev)
+    print(
+        f"data {args.version} -> {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}"
+    )
     print(
         f"train: {len(train)} examples  {dict(Counter(r['category'] for r in train))}"
     )

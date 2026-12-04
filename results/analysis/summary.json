@@ -555,5 +555,90 @@
         }
       }
     ]
-  }
+  },
+  "training_data_v2": {
+    "examples": 4000,
+    "travellers": {
+      "searches": 1720,
+      "with_adults": 447,
+      "stated_early_in_the_sentence": 205
+    },
+    "travellers_in_test": {
+      "early": {
+        "cases": 7,
+        "correct": 2
+      },
+      "late": {
+        "cases": 2,
+        "correct": 2
+      }
+    },
+    "held_out_codes_in_answers": 0,
+    "phrasings": [
+      {
+        "check": "'cheap' or 'expensive' in a first message",
+        "where": "first",
+        "count": 141,
+        "answers": {
+          "search_flights": 103,
+          "clarify": 38
+        }
+      },
+      {
+        "check": "'cheap' or 'expensive' in any message",
+        "where": "any",
+        "count": 258,
+        "answers": {
+          "search_flights": 103,
+          "clarify": 48,
+          "respond": 37,
+          "get_price_advice": 26,
+          "prepare_booking": 24,
+          "create_price_watch": 13,
+          "get_offer_details": 7
+        }
+      },
+      {
+        "check": "'my partner and I'",
+        "where": "any",
+        "count": 2,
+        "answers": {
+          "search_flights": 2
+        }
+      },
+      {
+        "check": "'N adults' (e.g. 'two adults')",
+        "where": "any",
+        "count": 48,
+        "answers": {
+          "search_flights": 48
+        }
+      },
+      {
+        "check": "'N seats' or 'N tickets'",
+        "where": "any",
+        "count": 49,
+        "answers": {
+          "search_flights": 49
+        }
+      },
+      {
+        "check": "starts with 'two of us' / 'we're two'",
+        "where": "any",
+        "count": 8,
+        "answers": {
+          "search_flights": 8
+        }
+      },
+      {
+        "check": "'there are N of us' (the template's way)",
+        "where": "any",
+        "count": 52,
+        "answers": {
+          "search_flights": 52
+        }
+      }
+    ]
+  },
+  "experiments": {}
 }

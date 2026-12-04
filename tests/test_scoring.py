@@ -194,3 +194,27 @@ def test_load_predictions_rejects_duplicates(tmp_path):
     path.write_text(row + "\n" + row + "\n")
     with pytest.raises(ValueError, match="duplicate"):
         load_predictions(path)
+
+
+def test_scoring_another_test_file(tmp_path):
+    """--test-file: the same scorer on a different set of cases (Step 9 fresh cases)."""
+    import json as _json
+
+    from skylark_lora.eval_set import EVAL_SET_PATH
+    from skylark_lora.scoring import main, score_file
+
+    cases = _json.loads(EVAL_SET_PATH.read_text())[:3]
+    for i, case in enumerate(cases):
+        case["id"] = f"{case['category']}-{201 + i}"
+    test_file = tmp_path / "fresh.json"
+    test_file.write_text(_json.dumps(cases))
+    preds = tmp_path / "preds.jsonl"
+    preds.write_text(
+        "".join(
+            _json.dumps({"id": c["id"], "output": _json.dumps(c["expected"])}) + "\n"
+            for c in cases
+        )
+    )
+    results, summary = score_file(preds, test_file)
+    assert len(results) == 3 and summary["accuracy"] == 1.0
+    main([str(preds), "--test-file", str(test_file)])

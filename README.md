@@ -40,7 +40,7 @@ No external dataset is used; all data was created for this project.
 | 6. LoRA from scratch, verified against PEFT ([`docs/lora.md`](docs/lora.md)) | ✅ |
 | 7. Training loop and fine-tuning ([`docs/training.md`](docs/training.md), [`notebooks/02_train.ipynb`](notebooks/02_train.ipynb)) | ✅ 81% (from 41%) |
 | 8. Evaluation and error analysis ([`docs/error_analysis.md`](docs/error_analysis.md)) | ✅ 44 fixed, 4 broken; most failures trace to data gaps |
-| 9. Ablations (rank, layers, data) | |
+| 9. Data v2 and ablations ([`docs/data.md`](docs/data.md#data-v2-step-9)) | Code done; training runs next |
 
 Design decisions and their reasons: [`docs/decisions.md`](docs/decisions.md).
 
@@ -48,7 +48,7 @@ Design decisions and their reasons: [`docs/decisions.md`](docs/decisions.md).
 
 ```
 src/skylark_lora/   tools, test-set format, scorer, prompts, runners, data generator, LoRA, training loop, error analysis
-tests/              automated tests (449)
+tests/              automated tests (463)
 notebooks/          Colab notebooks (thin; all logic lives in src/)
 data/eval/          the test set (committed); generated training data is not committed
 docs/               design documents and decision log
