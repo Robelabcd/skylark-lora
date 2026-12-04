@@ -4,16 +4,18 @@ Read this first at the start of every session. Update it at the end of every ses
 
 ## Next session starts here
 
-**Step 8: evaluation and error analysis.** The first trained adapter scores **81%** (from 41%). Next:
+**Step 9: data v2 and ablations.** Step 8 found that most failures trace to gaps in the generated data (see `docs/error_analysis.md`). Plan (presentation **Wed Dec 9**):
 
-1. Go through the 19 failed cases in `results/qwen3-1.7b_lora_r16_scored.jsonl`, grouped by what went wrong.
-2. Look closely at the weakest categories: `clarify` (57%) and `search_options` (58%), and at over-calling (21%).
-3. Check the 9 test cases that use held-out airports (never seen in training).
-4. Compare the same cases across the baseline, the LoRA model and OpenAI.
+1. **Data v2**: fix the gaps (traveller counts woven into the sentence, price words in first messages, more clarify cases balanced with complete requests). Keep the 10 held-out airports out. Retrain with the same settings (about 2.4 h on an L4).
+2. **Data size**: train on 1,000 examples instead of 4,000 (about 40 min).
+3. **Rank 4** instead of 16, only if GPU time allows.
+4. Score v2 on the 100-case test set **and** on Anjali's fresh hand-written cases (requested Dec 4, due Saturday evening). If the fresh cases don't arrive, report the v2 gain with a clear note that the fixes were informed by the test set.
+
+Schedule: Sat Dec 5 data v2 + run 1; Sun Dec 6 runs 2 (and 3), scoring; Mon Dec 7 slides and demo; Tue Dec 8 rehearsal.
 
 Before starting: activate the environment and confirm `(.venv)` in the prompt (see Things to remember).
 
-## Where things stand (2026-11-29)
+## Where things stand (2026-12-04)
 
 | Step | What | Status |
 |---|---|---|
@@ -25,8 +27,8 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 | 5 | Training data generator: 4,000 train + 400 dev, 10 held-out airports | ✅ Done |
 | 6 | LoRA from scratch, verified against PEFT | ✅ Done |
 | 7 | Training loop and first run | ✅ Done: 81% |
-| 8 | Evaluation and error analysis | ⏭️ Next |
-| 9 | Ablations (rank, layers, data size, paraphrasing) | |
+| 8 | Evaluation and error analysis | ✅ Done |
+| 9 | Data v2 and ablations (data size, rank) | ⏭️ Next |
 | 10 | Slides and demo (presentation **Dec 9**) | |
 
 ## Results so far
@@ -55,10 +57,20 @@ Main failure patterns: invented airport codes (Orlando → ORL), wrong dates (ye
 | Held-out airports | MSY, KEF, CUN, ADD, PIT, ANC, LIS, AMS, DUB, SAN (9 test cases use them) |
 | LoRA settings | q, k, v, o in all 28 blocks; r = 16, α = 32 (scaling 2), dropout 0.05 |
 | Trainable parameters | 6,422,528 (~0.4% of the model); adapter file ~26 MB |
-| Tests | 435 passing |
+| Tests | 449 passing |
 | First training run | L4, 143 min, peak GPU memory 5.9 GB; dev loss 0.071 → 0.0099 (best at update 450 of 500); 3,994 train / 397 dev used, 9 skipped for length |
 
 ## Session log
+
+### 2026-12-04: Step 8 error analysis
+
+- `analysis.py`: re-scores every run, compares them case by case, McNemar's exact test, 95% (Wilson) ranges, held-out-airport slice, failure groups, and training-data coverage checks counted by code. `--charts` draws two slide charts.
+- Training effect: 44 cases fixed, 4 broken (McNemar p ≈ 1.5e-9). Held-out airports: 2/9 → 6/9 (OpenAI 9/9).
+- 19 failures labelled in `results/analysis/failure_labels.json` (drafted by Claude, reviewed by Robel): acts when it should ask 5, drops travellers 4, unseen airport 3, asks when it should act 3, "cheap" triggers price lookup 2, date or city mix-up 2.
+- Main findings: traveller counts appear 264 times in training but never at the start of a sentence (7 of 9 test cases put them there); "cheap/expensive" appears 113 times but never in a first message.
+- My first look on Nov 29 said the templates state travellers "only one way"; the coverage check showed several phrasings exist, all tacked on at the end. The write-up uses the measured version.
+- 14 new tests (449 total); 6 deliberate bugs in the analysis code were all caught.
+- Anjali to be asked for about 30 fresh hand-written test cases (due Saturday evening) for an honest v2 score.
 
 ### 2026-11-29: Step 7 first training run
 

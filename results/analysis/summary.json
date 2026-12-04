@@ -1,0 +1,559 @@
+{
+  "runs": {
+    "Qwen zero-shot": {
+      "accuracy": 0.41,
+      "range_95": [
+        0.319,
+        0.508
+      ],
+      "over_calling": 0.3929,
+      "under_calling": 0.1389,
+      "by_category": {
+        "simple_search": 0.4667,
+        "search_options": 0.25,
+        "relative_date": 0.3,
+        "city_airport": 0.375,
+        "follow_up": 0.7333,
+        "bookings": 0.875,
+        "clarify": 0.4286,
+        "decline": 0.125,
+        "respond": 0.0,
+        "messy": 0.0
+      },
+      "errors": {
+        "wrong_action": 33,
+        "wrong_arguments": 21,
+        "invalid_arguments": 5
+      },
+      "median_latency_s": 4.57
+    },
+    "Qwen few-shot": {
+      "accuracy": 0.45,
+      "range_95": [
+        0.356,
+        0.548
+      ],
+      "over_calling": 0.5,
+      "under_calling": 0.0556,
+      "by_category": {
+        "simple_search": 0.5333,
+        "search_options": 0.25,
+        "relative_date": 0.3,
+        "city_airport": 0.5,
+        "follow_up": 0.8667,
+        "bookings": 0.75,
+        "clarify": 0.3571,
+        "decline": 0.25,
+        "respond": 0.0,
+        "messy": 0.25
+      },
+      "errors": {
+        "wrong_arguments": 27,
+        "wrong_action": 23,
+        "invalid_arguments": 5
+      },
+      "median_latency_s": 5.27
+    },
+    "Qwen + LoRA r16": {
+      "accuracy": 0.81,
+      "range_95": [
+        0.722,
+        0.875
+      ],
+      "over_calling": 0.2143,
+      "under_calling": 0.0278,
+      "by_category": {
+        "simple_search": 0.8,
+        "search_options": 0.5833,
+        "relative_date": 0.8,
+        "city_airport": 1.0,
+        "follow_up": 1.0,
+        "bookings": 0.875,
+        "clarify": 0.5714,
+        "decline": 0.875,
+        "respond": 1.0,
+        "messy": 0.75
+      },
+      "errors": {
+        "invalid_arguments": 3,
+        "wrong_arguments": 6,
+        "wrong_action": 10
+      },
+      "median_latency_s": 2.42
+    },
+    "OpenAI zero-shot": {
+      "accuracy": 0.98,
+      "range_95": [
+        0.93,
+        0.994
+      ],
+      "over_calling": 0.0357,
+      "under_calling": 0.0,
+      "by_category": {
+        "simple_search": 1.0,
+        "search_options": 1.0,
+        "relative_date": 1.0,
+        "city_airport": 1.0,
+        "follow_up": 1.0,
+        "bookings": 1.0,
+        "clarify": 0.9286,
+        "decline": 0.875,
+        "respond": 1.0,
+        "messy": 1.0
+      },
+      "errors": {
+        "wrong_action": 2
+      },
+      "median_latency_s": 1.63
+    },
+    "OpenAI few-shot": {
+      "accuracy": 0.98,
+      "range_95": [
+        0.93,
+        0.994
+      ],
+      "over_calling": 0.0357,
+      "under_calling": 0.0,
+      "by_category": {
+        "simple_search": 1.0,
+        "search_options": 1.0,
+        "relative_date": 1.0,
+        "city_airport": 1.0,
+        "follow_up": 1.0,
+        "bookings": 1.0,
+        "clarify": 0.9286,
+        "decline": 0.875,
+        "respond": 1.0,
+        "messy": 1.0
+      },
+      "errors": {
+        "wrong_action": 2
+      },
+      "median_latency_s": 1.54
+    }
+  },
+  "training_effect": {
+    "before": "Qwen zero-shot",
+    "after": "Qwen + LoRA r16",
+    "counts": {
+      "both_right": 37,
+      "fixed": 44,
+      "broken": 4,
+      "both_wrong": 15
+    },
+    "ids": {
+      "both_right": [
+        "bookings-001",
+        "bookings-002",
+        "bookings-003",
+        "bookings-004",
+        "bookings-005",
+        "bookings-007",
+        "bookings-008",
+        "city_airport-003",
+        "city_airport-004",
+        "city_airport-005",
+        "clarify-002",
+        "clarify-003",
+        "clarify-009",
+        "clarify-010",
+        "decline-004",
+        "follow_up-001",
+        "follow_up-002",
+        "follow_up-003",
+        "follow_up-004",
+        "follow_up-005",
+        "follow_up-007",
+        "follow_up-010",
+        "follow_up-011",
+        "follow_up-012",
+        "follow_up-013",
+        "follow_up-014",
+        "relative_date-002",
+        "relative_date-004",
+        "relative_date-007",
+        "search_options-003",
+        "search_options-004",
+        "simple_search-001",
+        "simple_search-002",
+        "simple_search-003",
+        "simple_search-008",
+        "simple_search-011",
+        "simple_search-012"
+      ],
+      "fixed": [
+        "city_airport-001",
+        "city_airport-002",
+        "city_airport-006",
+        "city_airport-007",
+        "city_airport-008",
+        "clarify-001",
+        "clarify-007",
+        "clarify-012",
+        "clarify-013",
+        "decline-001",
+        "decline-002",
+        "decline-003",
+        "decline-006",
+        "decline-007",
+        "decline-008",
+        "follow_up-006",
+        "follow_up-008",
+        "follow_up-009",
+        "follow_up-015",
+        "messy-002",
+        "messy-003",
+        "messy-004",
+        "relative_date-003",
+        "relative_date-005",
+        "relative_date-008",
+        "relative_date-009",
+        "relative_date-010",
+        "respond-001",
+        "respond-002",
+        "respond-003",
+        "respond-004",
+        "respond-005",
+        "respond-006",
+        "search_options-005",
+        "search_options-008",
+        "search_options-009",
+        "search_options-010",
+        "search_options-011",
+        "simple_search-005",
+        "simple_search-006",
+        "simple_search-007",
+        "simple_search-010",
+        "simple_search-013",
+        "simple_search-014"
+      ],
+      "broken": [
+        "clarify-005",
+        "clarify-008",
+        "search_options-002",
+        "simple_search-004"
+      ],
+      "both_wrong": [
+        "bookings-006",
+        "clarify-004",
+        "clarify-006",
+        "clarify-011",
+        "clarify-014",
+        "decline-005",
+        "messy-001",
+        "relative_date-001",
+        "relative_date-006",
+        "search_options-001",
+        "search_options-006",
+        "search_options-007",
+        "search_options-012",
+        "simple_search-009",
+        "simple_search-015"
+      ]
+    },
+    "mcnemar_p": 1.5138326148189662e-09
+  },
+  "trained_vs_reference": {
+    "counts": {
+      "both_right": 80,
+      "fixed": 18,
+      "broken": 1,
+      "both_wrong": 1
+    },
+    "ids": {
+      "both_right": [
+        "bookings-001",
+        "bookings-002",
+        "bookings-003",
+        "bookings-004",
+        "bookings-005",
+        "bookings-007",
+        "bookings-008",
+        "city_airport-001",
+        "city_airport-002",
+        "city_airport-003",
+        "city_airport-004",
+        "city_airport-005",
+        "city_airport-006",
+        "city_airport-007",
+        "city_airport-008",
+        "clarify-001",
+        "clarify-002",
+        "clarify-003",
+        "clarify-007",
+        "clarify-009",
+        "clarify-010",
+        "clarify-012",
+        "clarify-013",
+        "decline-001",
+        "decline-002",
+        "decline-003",
+        "decline-004",
+        "decline-006",
+        "decline-007",
+        "follow_up-001",
+        "follow_up-002",
+        "follow_up-003",
+        "follow_up-004",
+        "follow_up-005",
+        "follow_up-006",
+        "follow_up-007",
+        "follow_up-008",
+        "follow_up-009",
+        "follow_up-010",
+        "follow_up-011",
+        "follow_up-012",
+        "follow_up-013",
+        "follow_up-014",
+        "follow_up-015",
+        "messy-002",
+        "messy-003",
+        "messy-004",
+        "relative_date-002",
+        "relative_date-003",
+        "relative_date-004",
+        "relative_date-005",
+        "relative_date-007",
+        "relative_date-008",
+        "relative_date-009",
+        "relative_date-010",
+        "respond-001",
+        "respond-002",
+        "respond-003",
+        "respond-004",
+        "respond-005",
+        "respond-006",
+        "search_options-003",
+        "search_options-004",
+        "search_options-005",
+        "search_options-008",
+        "search_options-009",
+        "search_options-010",
+        "search_options-011",
+        "simple_search-001",
+        "simple_search-002",
+        "simple_search-003",
+        "simple_search-005",
+        "simple_search-006",
+        "simple_search-007",
+        "simple_search-008",
+        "simple_search-010",
+        "simple_search-011",
+        "simple_search-012",
+        "simple_search-013",
+        "simple_search-014"
+      ],
+      "fixed": [
+        "bookings-006",
+        "clarify-004",
+        "clarify-005",
+        "clarify-006",
+        "clarify-008",
+        "clarify-014",
+        "decline-005",
+        "messy-001",
+        "relative_date-001",
+        "relative_date-006",
+        "search_options-001",
+        "search_options-002",
+        "search_options-006",
+        "search_options-007",
+        "search_options-012",
+        "simple_search-004",
+        "simple_search-009",
+        "simple_search-015"
+      ],
+      "broken": [
+        "decline-008"
+      ],
+      "both_wrong": [
+        "clarify-011"
+      ]
+    },
+    "mcnemar_p": 7.62939453125e-05
+  },
+  "held_out_airports": {
+    "Qwen zero-shot": {
+      "correct": 2,
+      "total": 9,
+      "wrong_ids": [
+        "messy-003",
+        "search_options-012",
+        "simple_search-005",
+        "simple_search-009",
+        "simple_search-013",
+        "simple_search-014",
+        "simple_search-015"
+      ]
+    },
+    "Qwen few-shot": {
+      "correct": 4,
+      "total": 9,
+      "wrong_ids": [
+        "search_options-012",
+        "simple_search-005",
+        "simple_search-009",
+        "simple_search-013",
+        "simple_search-015"
+      ]
+    },
+    "Qwen + LoRA r16": {
+      "correct": 6,
+      "total": 9,
+      "wrong_ids": [
+        "search_options-012",
+        "simple_search-009",
+        "simple_search-015"
+      ]
+    },
+    "OpenAI zero-shot": {
+      "correct": 9,
+      "total": 9,
+      "wrong_ids": []
+    },
+    "OpenAI few-shot": {
+      "correct": 9,
+      "total": 9,
+      "wrong_ids": []
+    }
+  },
+  "failure_groups": [
+    {
+      "group": "travellers_dropped",
+      "description": "Drops the number of travellers",
+      "count": 4,
+      "ids": [
+        "search_options-001",
+        "search_options-002",
+        "search_options-006",
+        "search_options-007"
+      ]
+    },
+    {
+      "group": "acts_instead_of_asking",
+      "description": "Acts when it should ask",
+      "count": 5,
+      "ids": [
+        "clarify-004",
+        "clarify-006",
+        "clarify-008",
+        "clarify-011",
+        "clarify-014"
+      ]
+    },
+    {
+      "group": "unseen_airport",
+      "description": "Unseen airport name or code",
+      "count": 3,
+      "ids": [
+        "search_options-012",
+        "simple_search-009",
+        "simple_search-015"
+      ]
+    },
+    {
+      "group": "asks_instead_of_acting",
+      "description": "Asks when it should act or decline",
+      "count": 3,
+      "ids": [
+        "bookings-006",
+        "decline-005",
+        "relative_date-006"
+      ]
+    },
+    {
+      "group": "cheap_triggers_price_lookup",
+      "description": "'Cheap' triggers a made-up price lookup",
+      "count": 2,
+      "ids": [
+        "clarify-005",
+        "messy-001"
+      ]
+    },
+    {
+      "group": "date_or_city_mixup",
+      "description": "Date or city mix-up",
+      "count": 2,
+      "ids": [
+        "relative_date-001",
+        "simple_search-004"
+      ]
+    }
+  ],
+  "training_data": {
+    "examples": 4000,
+    "travellers": {
+      "searches": 1720,
+      "with_adults": 264,
+      "stated_early_in_the_sentence": 0
+    },
+    "travellers_in_test": {
+      "early": {
+        "cases": 7,
+        "correct": 2
+      },
+      "late": {
+        "cases": 2,
+        "correct": 2
+      }
+    },
+    "held_out_codes_in_answers": 0,
+    "phrasings": [
+      {
+        "check": "'cheap' or 'expensive' in a first message",
+        "where": "first",
+        "count": 0,
+        "answers": {}
+      },
+      {
+        "check": "'cheap' or 'expensive' in any message",
+        "where": "any",
+        "count": 113,
+        "answers": {
+          "respond": 39,
+          "get_price_advice": 23,
+          "prepare_booking": 23,
+          "create_price_watch": 15,
+          "get_offer_details": 8,
+          "clarify": 5
+        }
+      },
+      {
+        "check": "'my partner and I'",
+        "where": "any",
+        "count": 0,
+        "answers": {}
+      },
+      {
+        "check": "'N adults' (e.g. 'two adults')",
+        "where": "any",
+        "count": 28,
+        "answers": {
+          "search_flights": 28
+        }
+      },
+      {
+        "check": "'N seats' or 'N tickets'",
+        "where": "any",
+        "count": 24,
+        "answers": {
+          "search_flights": 24
+        }
+      },
+      {
+        "check": "starts with 'two of us' / 'we're two'",
+        "where": "any",
+        "count": 0,
+        "answers": {}
+      },
+      {
+        "check": "'there are N of us' (the template's way)",
+        "where": "any",
+        "count": 52,
+        "answers": {
+          "search_flights": 52
+        }
+      }
+    ]
+  }
+}

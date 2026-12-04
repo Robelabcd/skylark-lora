@@ -1,0 +1,157 @@
+# Error analysis (Step 8)
+
+What the trained model (Qwen3-1.7B + LoRA r16) learned, what it did not, and why.
+All numbers come from `python -m skylark_lora.analysis`, which re-scores every run from
+its predictions file and writes `results/analysis/summary.json`.
+
+## 1. Scores with their uncertainty
+
+With only 100 test cases, every score has a range. The 95% ranges (Wilson intervals):
+
+| Model | Accuracy | 95% range | Over-calling |
+|---|---|---|---|
+| Qwen3-1.7B, zero-shot | 41% | 32–51% | 39% |
+| Qwen3-1.7B, few-shot | 45% | 36–55% | 50% |
+| **Qwen3-1.7B + LoRA r16** | **81%** | **72–88%** | **21%** |
+| OpenAI gpt-6.1-terra, zero-shot | 98% | 93–99% | 4% |
+
+The base and trained ranges do not overlap. The trained and OpenAI ranges do not overlap
+either: OpenAI is still clearly better.
+
+## 2. Is the improvement real? (paired comparison)
+
+Every model took the same 100 cases, so they can be compared case by case:
+
+| | LoRA right | LoRA wrong |
+|---|---|---|
+| **Base right** | 37 | **4 broken** |
+| **Base wrong** | **44 fixed** | 15 |
+
+The 40-point gain is 44 fixes minus 4 breaks. McNemar's exact test asks how likely a
+44-to-4 split would be if training made no real difference: p ≈ 1.5 × 10⁻⁹. The gain is real.
+
+The same test shows why small differences need care: a later model that fixes 7 cases and
+breaks 3 would give p ≈ 0.34, which is not evidence of anything.
+
+**The 4 broken cases** (right before training, wrong after): `search_options-002` (dropped
+"two adults"), `clarify-005` and `clarify-008` (acted instead of asking), and
+`simple_search-004` (used Boston as both origin and destination). Fine-tuning has side
+effects, and these are its cost.
+
+## 3. Slices
+
+| Category | Base | LoRA | OpenAI |
+|---|---|---|---|
+| simple_search | 47% | 80% | 100% |
+| search_options | 25% | 58% | 100% |
+| relative_date | 30% | 80% | 100% |
+| city_airport | 38% | 100% | 100% |
+| follow_up | 73% | 100% | 100% |
+| bookings | 88% | 88% | 100% |
+| clarify | 43% | 57% | 93% |
+| decline | 12% | 88% | 88% |
+| respond | 0% | 100% | 100% |
+| messy | 0% | 75% | 100% |
+
+LoRA raised 9 of 10 categories (bookings stayed at 88%). Categories have 4 to 15 cases, so
+one case moves a category by 7 to 25 points: read them as patterns, not precise numbers.
+
+**Held-out airports.** 9 test cases use airports that never appear in training (MSY, KEF,
+DUB, AMS, ...). The base model gets 2 of 9, LoRA 6 of 9, OpenAI 9 of 9. The model partly
+generalizes to cities it was never trained on, and all 3 of its airport-name mistakes are in
+this slice. This is the clearest picture of where training stops helping.
+
+![Score by category](../results/analysis/category_accuracy.png)
+
+## 4. The 19 failures, grouped
+
+Each failure has one human-reviewed label in `results/analysis/failure_labels.json`.
+
+![Failure groups](../results/analysis/failure_groups.png)
+
+### Acts when it should ask (5)
+
+The model fills in missing information instead of asking: no date → tomorrow
+(`clarify-004`), "coming back afterward" → an invented return date (`clarify-008`), no fare
+chosen → main (`clarify-006`), two bookings → cancels one (`clarify-014`), Portland → PDX
+(`clarify-011`; OpenAI makes the same mistake). Training cut over-calling from 39% to 21%
+but did not remove it. For an airline this is the riskiest error: acting on a guess.
+
+### Drops the number of travellers (4)
+
+"My partner and I", "We're two adults", "three seats", "Two of us" → `adults` left out
+(`search_options-001, 002, 006, 007`).
+
+**Cause in the data.** Training does state the number of travellers (264 of 1,720 searches),
+but always as an option tacked on after the route and date: "…on Jul 9, for 2 adults,
+economy". **None** of the 264 puts it at the start of the sentence. In the test set, 7 of
+the 9 cases with travellers put it at the start: the model got 2 of those 7 right, and both
+of the 2 tacked-on cases right. The model learned a position, not a meaning.
+
+### Unseen airport name or code (3)
+
+New Orleans → `"New Orleans"`, Dublin → `"Dub"`, Reykjavik → an invented `"REY"`. These are
+exactly the held-out airports. A 1.7B model does not reliably know every IATA code, and
+training taught it codes only for the airports it saw. These stay held out on purpose:
+they measure generalization.
+
+### Asks when it should act or decline (3)
+
+"Ditch the Chicago flight" → asks which booking instead of listing them (`bookings-006`); a
+complete request → asks how many people (`relative_date-006`); a weather question → asks for
+a date instead of declining (`decline-005`). The mirror image of over-calling: a few cases
+where training made the model too cautious.
+
+### "Cheap" triggers a made-up price lookup (2)
+
+"Not too expensive" or "cheapest" in a first message → `get_price_advice` with an invented
+offer ID (`clarify-005`, `messy-001`).
+
+**Cause in the data.** "Cheap" or "expensive" appears in 113 training examples, but **never**
+in a first message: always in a follow-up about offers already shown, where price tools are
+correct. The model learned "price word → price tool".
+
+### Date or city mix-up (2)
+
+"This Friday" said on a Tuesday → one day late (`relative_date-001`); the generator and the
+test set agree on what "this Friday" means, so this is the model's weekday arithmetic. And
+"Valentine's Day in Boston … leaving Nashville" → Boston as both origin and destination
+(`simple_search-004`).
+
+## 5. Training-data coverage checks
+
+| Check | Count in 4,000 training examples |
+|---|---|
+| Searches stating the number of travellers | 264 of 1,720 |
+| … with it at the start of the sentence | **0** |
+| "my partner and I" | 0 |
+| "two of us" / "we're two" at the start | 0 |
+| "there are N of us" (the template's own phrasing) | 52 |
+| "cheap" or "expensive" in any message | 113 |
+| … in a first message | **0** |
+| Held-out airport codes in answers | 0 (as intended) |
+
+## 6. What this means for Step 9
+
+Most failures trace to **specific gaps in the generated data**, not to a limit of LoRA. That
+gives a testable prediction: fixing the gaps should fix those failures without retraining
+anything else. Data v2 should:
+
+1. State the number of travellers in many positions and phrasings, not only tacked on at the end.
+2. Put price words ("cheapest", "on a budget", "not too expensive") in first messages, where
+   the right answer is a search (or a question, if the date is missing).
+3. Add clarify cases where something is missing or ambiguous, balanced with complete requests
+   so the model does not swing into over-asking.
+4. Keep the 10 held-out airports out, so that slice stays a fair generalization test.
+
+**Caveat.** These gaps were found by studying the test set. A data v2 model scored on the same
+100 cases will look somewhat better than it really is. To measure it honestly, v2 is also
+scored on a small set of fresh hand-written cases that were not used in this analysis.
+
+## Reproduce
+
+```
+python -m skylark_lora.analysis --charts
+```
+
+The charts need matplotlib: `python -m pip install -e ".[analysis]"`.

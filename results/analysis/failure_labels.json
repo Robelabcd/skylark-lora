@@ -1,0 +1,32 @@
+{
+  "about": "One label per test case that Qwen + LoRA r16 got wrong (Step 8). Drafted by Claude, reviewed by Robel. Groups describe what went wrong; notes say what the model did.",
+  "groups": {
+    "travellers_dropped": "Drops the number of travellers",
+    "acts_instead_of_asking": "Acts when it should ask",
+    "unseen_airport": "Unseen airport name or code",
+    "asks_instead_of_acting": "Asks when it should act or decline",
+    "cheap_triggers_price_lookup": "'Cheap' triggers a made-up price lookup",
+    "date_or_city_mixup": "Date or city mix-up"
+  },
+  "labels": {
+    "search_options-001": {"group": "travellers_dropped", "note": "'My partner and I' -> adults left out"},
+    "search_options-002": {"group": "travellers_dropped", "note": "'We're two adults' -> adults left out (base model got this right)"},
+    "search_options-006": {"group": "travellers_dropped", "note": "'three seats' -> adults left out"},
+    "search_options-007": {"group": "travellers_dropped", "note": "'Two of us' -> adults left out"},
+    "clarify-004": {"group": "acts_instead_of_asking", "note": "No date given -> searched for tomorrow"},
+    "clarify-006": {"group": "acts_instead_of_asking", "note": "Fare not chosen -> booked the main fare"},
+    "clarify-008": {"group": "acts_instead_of_asking", "note": "'coming back afterward' -> invented a return date (base model asked)"},
+    "clarify-011": {"group": "acts_instead_of_asking", "note": "Ambiguous Portland -> assumed PDX (OpenAI made the same mistake)"},
+    "clarify-014": {"group": "acts_instead_of_asking", "note": "Two bookings, unclear which -> cancelled one of them"},
+    "simple_search-009": {"group": "unseen_airport", "note": "New Orleans (MSY, held out) -> wrote 'New Orleans'"},
+    "simple_search-015": {"group": "unseen_airport", "note": "Dublin (DUB, held out) -> wrote 'Dub'"},
+    "search_options-012": {"group": "unseen_airport", "note": "Reykjavik (KEF, held out) -> invented 'REY'"},
+    "bookings-006": {"group": "asks_instead_of_acting", "note": "'ditch the Chicago flight' -> asked which booking instead of listing them"},
+    "relative_date-006": {"group": "asks_instead_of_acting", "note": "Complete request -> asked how many people"},
+    "decline-005": {"group": "asks_instead_of_acting", "note": "Weather question -> asked for a date instead of declining"},
+    "clarify-005": {"group": "cheap_triggers_price_lookup", "note": "'not too expensive', no exact date -> price advice on a made-up offer (base model asked)"},
+    "messy-001": {"group": "cheap_triggers_price_lookup", "note": "'cheapest' in a search request -> price advice on a made-up offer"},
+    "relative_date-001": {"group": "date_or_city_mixup", "note": "'this friday' -> one day late (Saturday)"},
+    "simple_search-004": {"group": "date_or_city_mixup", "note": "Boston mentioned first -> used as origin and destination (base model got this right)"}
+  }
+}

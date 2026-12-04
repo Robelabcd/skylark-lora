@@ -39,3 +39,7 @@
 | 2026-11-29 | No resume-after-crash; the best adapter is saved to Google Drive as training runs | One run is about an hour, so restarting is cheaper than extra code; Drive protects the best adapter |
 | 2026-11-29 | Exam with the adapter unmerged | Merging into bf16 weights rounds them; unmerged computes exactly what was trained |
 | 2026-11-29 | First adapter kept from update 450 (lowest dev loss, 0.0099); training needs an L4, A100 or G4, not a T4 | The dev loss was still falling slowly at the end, with no overfitting; a T4 has no fast bf16 support |
+| 2026-12-04 | Error analysis re-scores every run from its predictions file and reports McNemar's exact test and Wilson 95% ranges | 100 cases is small; paired tests and ranges show which differences are real |
+| 2026-12-04 | Failure groups are human labels kept in a file (`failure_labels.json`), checked by code to cover exactly the failed cases | Grouping is judgment; writing it down makes it reviewable and keeps it in sync with the results |
+| 2026-12-04 | Data v2 fixes the gaps found in Step 8 but keeps the 10 held-out airports out | Tests whether the failures are data gaps, while keeping a fair generalization slice |
+| 2026-12-04 | v2 also scored on fresh hand-written cases (Anjali) if they arrive by Dec 5; otherwise the gain is reported with a note | The gaps were found on the test set, so a v2 gain on the same cases is optimistic |
