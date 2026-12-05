@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skylark · live model demo</title>
+<style>
+  :root {
+    --navy: #1b2540; --navy-soft: #2c3a5e; --ink: #1a1d26; --muted: #667085;
+    --line: #e4e7ec; --bg: #f6f7f9; --card: #ffffff;
+    --good: #12805c; --good-bg: #e7f6ef; --bad: #b42318; --bad-bg: #fdecea;
+    --base: #8a94a6; --lora: #2f6fe4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+         color: var(--ink); background: var(--bg); }
+  header { background: var(--navy); color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 14px; }
+  header .logo { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+  header .tag { font-size: 13px; opacity: .75; }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 32px 60px; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 22px; }
+  form { display: flex; gap: 10px; background: var(--card); border: 1px solid var(--line);
+         border-radius: 14px; padding: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  #text { flex: 1; border: 0; font: inherit; font-size: 18px; padding: 8px 10px; outline: none; }
+  button.send { background: var(--navy); color: #fff; border: 0; border-radius: 10px; padding: 0 22px;
+                font: inherit; font-weight: 600; cursor: pointer; }
+  button.send:disabled { opacity: .5; cursor: wait; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 12px 2px 14px;
+              color: var(--muted); font-size: 14px; }
+  .controls input[type=date] { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 14px;
+          font: inherit; font-size: 14px; cursor: pointer; color: var(--navy-soft); }
+  .chip:hover { border-color: var(--navy-soft); }
+  .request { font-size: 15px; color: var(--muted); margin: 0 0 12px; }
+  .request b { color: var(--ink); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid.single { grid-template-columns: 1fr; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
+          border-top: 4px solid var(--base); }
+  .card.lora { border-top-color: var(--lora); }
+  .card h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .pill { font-size: 13px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .pill.ok { color: var(--good); background: var(--good-bg); }
+  .pill.bad { color: var(--bad); background: var(--bad-bg); }
+  .summary { font-size: 19px; font-weight: 600; line-height: 1.4; margin: 0 0 12px; min-height: 1.4em; }
+  .error { color: var(--bad); font-size: 15px; margin: 0 0 12px; }
+  pre { margin: 0; background: #f2f4f7; border-radius: 10px; padding: 12px 14px; font-size: 13px;
+        white-space: pre-wrap; word-break: break-word; color: #344054; }
+  .meta { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .waiting { color: var(--muted); padding: 28px 0; }
+  .note { margin-top: 30px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header><span class="logo">✈ skylark</span><span class="tag">Live model demo · Qwen3-1.7B + LoRA (trained from scratch)</span></header>
+<main>
+  <h1>Ask Skylark</h1>
+  <p class="lead">The model's only job is to pick the right tool call. Type a request and compare the untrained model with the fine-tuned one.</p>
+
+  <form id="ask">
+    <input id="text" autocomplete="off" placeholder="e.g. Two of us flying Boston to Denver on March 4" autofocus>
+    <button class="send" id="send" type="submit">Ask</button>
+  </form>
+  <div class="controls">
+    <label>Today is <input type="date" id="today"></label>
+    <label><input type="checkbox" id="compare" checked> Compare with the untrained model</label>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div id="out"></div>
+  <p class="note">Runs locally on this laptop. Same prompt, scorer checks and contract as the 100-case exam; greedy decoding, so the same request always gives the same answer.</p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function card(kind, title, r) {
+    const status = r.valid ? '<span class="pill ok">✓ valid call</span>'
+      : `<span class="pill bad">✗ ${r.call ? "breaks the contract" : "no JSON call"}</span>`;
+    const body = r.valid ? `<p class="summary">${esc(r.summary)}</p>` : `<p class="error">${esc(r.error)}</p>`;
+    const raw = r.call ? JSON.stringify(r.call, null, 2) : r.raw;
+    return `<section class="card ${kind}"><div class="head"><h2>${title}</h2>${status}</div>${body}
+      <pre>${esc(raw)}</pre><div class="meta">${r.seconds}s${r.format_ok ? "" : " · extra text around the JSON"}</div></section>`;
+  }
+
+  async function ask(text) {
+    if (!text.trim()) return;
+    $("text").value = text;
+    $("send").disabled = true;
+    const compare = $("compare").checked;
+    $("out").innerHTML = `<p class="request">You: <b>${esc(text)}</b></p><p class="waiting">Thinking… (about ${compare ? "10–20" : "5–10"} seconds on a laptop)</p>`;
+    try {
+      const res = await fetch("/api/answer", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, today: $("today").value, compare }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      const cards = (data.base ? card("base", "Qwen3-1.7B · untrained", data.base) : "")
+        + card("lora", "Qwen3-1.7B + LoRA · data v2", data.lora);
+      $("out").innerHTML = `<p class="request">You: <b>${esc(text)}</b></p><div class="grid ${data.base ? "" : "single"}">${cards}</div>`;
+    } catch (err) {
+      $("out").innerHTML = `<p class="error">Something went wrong: ${esc(err.message)}</p>`;
+    } finally {
+      $("send").disabled = false;
+    }
+  }
+
+  $("ask").addEventListener("submit", (e) => { e.preventDefault(); ask($("text").value); });
+  fetch("/api/examples").then((r) => r.json()).then((d) => {
+    $("today").value = d.today;
+    $("chips").innerHTML = d.examples.map((x) => `<button class="chip" type="button">${esc(x)}</button>`).join("");
+    document.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => ask(b.textContent)));
+  });
+</script>
+</body>
+</html>

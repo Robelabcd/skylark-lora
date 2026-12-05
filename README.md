@@ -67,6 +67,16 @@ python -m pytest
 python -m skylark_lora.datagen.build
 ```
 
+## Live demo
+
+Type a request and see the trained model's tool call next to the untrained model's, on your own laptop (Apple Silicon, an NVIDIA GPU, or the CPU). It needs the trained adapter (`best.safetensors`, kept on Google Drive, not in this repo) and about 4 GB of disk for Qwen3-1.7B the first time.
+
+```
+python -m skylark_lora.demo --adapter runs/lora-r16-v2/best.safetensors
+```
+
+Then open http://localhost:8000. The demo uses the exam's prompt and checks each answer against the tool contract, like the scorer.
+
 ## License
 
 MIT

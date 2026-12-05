@@ -30,7 +30,7 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 | 7 | Training loop and first run | ✅ Done: 81% |
 | 8 | Evaluation and error analysis | ✅ Done |
 | 9 | Data v2 and ablations (data size, rank) | 🔄 Code done; runs next |
-| 10 | Slides and demo (presentation **Dec 9**) | |
+| 10 | Slides and demo (presentation **Dec 9**) | 🔄 Live demo built; slides next |
 
 ## Results so far
 
@@ -64,6 +64,14 @@ Main failure patterns: invented airport codes (Orlando → ORL), wrong dates (ye
 | First training run | L4, 143 min, peak GPU memory 5.9 GB; dev loss 0.071 → 0.0099 (best at update 450 of 500); 3,994 train / 397 dev used, 9 skipped for length |
 
 ## Session log
+
+### 2026-12-05: Step 10 live demo
+
+- 20-minute presentation; Anjali presents the OpenAI part. Demo plan: (1) prepared examples on slides (must have), (2) a live demo on the laptop (should have), (3) the Figma website wired to the live model (stretch, only if time).
+- `demo.py` + `demo_page.html`: a local web page (`python -m skylark_lora.demo --adapter ...`) that answers each request with the adapter on and off, side by side, using the exam's prompt and the tool contract. One copy of the model in memory: "off" sets every LoRA scaling to 0, which gives exactly the base model's output (checked on a tiny model).
+- No new dependencies (Python's built-in web server). Runs on Apple MPS in bfloat16 (`--dtype float16` as a fallback).
+- Robel's Figma prototype answers "Two of us flying Boston to Denver" with 1 adult: exactly the mistake data v2 fixed. A good demo moment.
+- 9 new tests (474 total).
 
 ### 2026-12-05: Step 9 run 2 (1,000 examples)
 
