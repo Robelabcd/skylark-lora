@@ -1,0 +1,992 @@
+[
+  {
+    "id": "simple_search-101",
+    "category": "simple_search",
+    "today": "2026-12-07",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hi, I'm looking for a flight from Denver to Nashville on December 19th"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "DEN",
+        "destination": "BNA",
+        "departure_date": "2026-12-19"
+      }
+    }
+  },
+  {
+    "id": "simple_search-102",
+    "category": "simple_search",
+    "today": "2027-01-12",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Need to get from Minneapolis to Austin, one way, Feb 3."
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "MSP",
+        "destination": "AUS",
+        "departure_date": "2027-02-03"
+      }
+    }
+  },
+  {
+    "id": "simple_search-103",
+    "category": "simple_search",
+    "today": "2026-12-10",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Can you check flights Raleigh to Boston for January 15th"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "RDU",
+        "destination": "BOS",
+        "departure_date": "2027-01-15"
+      }
+    },
+    "notes": "January has not come yet in December, so it is 2027."
+  },
+  {
+    "id": "search_options-101",
+    "category": "search_options",
+    "today": "2026-12-08",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Round trip Phoenix to Seattle for 2 adults, leaving Dec 26 and coming back Jan 2"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "PHX",
+        "destination": "SEA",
+        "departure_date": "2026-12-26",
+        "return_date": "2027-01-02",
+        "adults": 2
+      }
+    }
+  },
+  {
+    "id": "search_options-102",
+    "category": "search_options",
+    "today": "2027-01-20",
+    "messages": [
+      {
+        "role": "user",
+        "content": "I'd like business class from Philadelphia to San Francisco on February 11. Nonstop only please."
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "PHL",
+        "destination": "SFO",
+        "departure_date": "2027-02-11",
+        "cabin": "business",
+        "max_stops": 0
+      }
+    }
+  },
+  {
+    "id": "search_options-103",
+    "category": "search_options",
+    "today": "2026-12-14",
+    "messages": [
+      {
+        "role": "user",
+        "content": "3 of us are flying Salt Lake City to Orlando on March 6, premium economy if possible"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "SLC",
+        "destination": "MCO",
+        "departure_date": "2027-03-06",
+        "adults": 3,
+        "cabin": "premium"
+      }
+    }
+  },
+  {
+    "id": "relative_date-101",
+    "category": "relative_date",
+    "today": "2026-12-09",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Any flights from Portland, Oregon to Las Vegas tomorrow?"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "PDX",
+        "destination": "LAS",
+        "departure_date": "2026-12-10"
+      }
+    }
+  },
+  {
+    "id": "relative_date-102",
+    "category": "relative_date",
+    "today": "2027-01-06",
+    "messages": [
+      {
+        "role": "user",
+        "content": "anything from Charlotte to Tampa this Sunday?"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "CLT",
+        "destination": "TPA",
+        "departure_date": "2027-01-10"
+      }
+    },
+    "notes": "Today is Wednesday, January 6; this Sunday is January 10."
+  },
+  {
+    "id": "relative_date-103",
+    "category": "relative_date",
+    "today": "2026-12-21",
+    "messages": [
+      {
+        "role": "user",
+        "content": "I need to fly Detroit to Kansas City on the 4th"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "DTW",
+        "destination": "MCI",
+        "departure_date": "2027-01-04"
+      }
+    },
+    "notes": "December 4 has passed, so the 4th is January 4."
+  },
+  {
+    "id": "city_airport-101",
+    "category": "city_airport",
+    "today": "2026-12-11",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Chicago to New Orleans on January 22"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "CHI",
+        "destination": "MSY",
+        "departure_date": "2027-01-22"
+      }
+    },
+    "notes": "Chicago named without an airport, so the metro code CHI."
+  },
+  {
+    "id": "city_airport-102",
+    "category": "city_airport",
+    "today": "2026-12-15",
+    "messages": [
+      {
+        "role": "user",
+        "content": "I'm flying out of Washington DC to Tokyo on Feb 14, what's available?"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "WAS",
+        "destination": "TYO",
+        "departure_date": "2027-02-14"
+      }
+    },
+    "notes": "Both cities have several airports and none is named, so metro codes."
+  },
+  {
+    "id": "city_airport-103",
+    "category": "city_airport",
+    "today": "2027-01-08",
+    "messages": [
+      {
+        "role": "user",
+        "content": "From Newark to Paris on the 30th, just me"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "EWR",
+        "destination": "PAR",
+        "departure_date": "2027-01-30"
+      }
+    },
+    "notes": "Newark is a specific airport (EWR); Paris is named without an airport (PAR)."
+  },
+  {
+    "id": "follow_up-101",
+    "category": "follow_up",
+    "today": "2026-12-12",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Boston to Miami on the 20th please"
+      },
+      {
+        "role": "assistant",
+        "tool_call": {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "BOS",
+            "destination": "MIA",
+            "departure_date": "2026-12-20"
+          }
+        }
+      },
+      {
+        "role": "tool",
+        "name": "search_flights",
+        "content": {
+          "offers": [
+            {
+              "offer_id": "OF-2101",
+              "airline": "JetBlue",
+              "depart": "2026-12-20T06:15",
+              "arrive": "2026-12-20T09:35",
+              "stops": 0,
+              "price_usd": 189
+            },
+            {
+              "offer_id": "OF-2102",
+              "airline": "American",
+              "depart": "2026-12-20T10:40",
+              "arrive": "2026-12-20T14:02",
+              "stops": 0,
+              "price_usd": 214
+            },
+            {
+              "offer_id": "OF-2103",
+              "airline": "Delta",
+              "depart": "2026-12-20T14:05",
+              "arrive": "2026-12-20T19:50",
+              "stops": 1,
+              "price_usd": 167
+            }
+          ]
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "I found 3 flights from Boston to Miami on December 20: JetBlue nonstop at 6:15am for $189, American nonstop at 10:40am for $214, and Delta with one stop at 2:05pm for $167."
+      },
+      {
+        "role": "user",
+        "content": "the delta one with the stop, where does it connect and for how long?"
+      }
+    ],
+    "expected": {
+      "name": "get_offer_details",
+      "arguments": {
+        "offer_id": "OF-2103"
+      }
+    }
+  },
+  {
+    "id": "follow_up-102",
+    "category": "follow_up",
+    "today": "2026-12-12",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Boston to Miami on the 20th please"
+      },
+      {
+        "role": "assistant",
+        "tool_call": {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "BOS",
+            "destination": "MIA",
+            "departure_date": "2026-12-20"
+          }
+        }
+      },
+      {
+        "role": "tool",
+        "name": "search_flights",
+        "content": {
+          "offers": [
+            {
+              "offer_id": "OF-2101",
+              "airline": "JetBlue",
+              "depart": "2026-12-20T06:15",
+              "arrive": "2026-12-20T09:35",
+              "stops": 0,
+              "price_usd": 189
+            },
+            {
+              "offer_id": "OF-2102",
+              "airline": "American",
+              "depart": "2026-12-20T10:40",
+              "arrive": "2026-12-20T14:02",
+              "stops": 0,
+              "price_usd": 214
+            },
+            {
+              "offer_id": "OF-2103",
+              "airline": "Delta",
+              "depart": "2026-12-20T14:05",
+              "arrive": "2026-12-20T19:50",
+              "stops": 1,
+              "price_usd": 167
+            }
+          ]
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "I found 3 flights from Boston to Miami on December 20: JetBlue nonstop at 6:15am for $189, American nonstop at 10:40am for $214, and Delta with one stop at 2:05pm for $167."
+      },
+      {
+        "role": "user",
+        "content": "Can you let me know if the JetBlue flight goes under $150?"
+      }
+    ],
+    "expected": {
+      "name": "create_price_watch",
+      "arguments": {
+        "offer_id": "OF-2101",
+        "target_price": 150
+      }
+    }
+  },
+  {
+    "id": "follow_up-103",
+    "category": "follow_up",
+    "today": "2026-12-18",
+    "messages": [
+      {
+        "role": "user",
+        "content": "What do you have from Atlanta to LA on January 9?"
+      },
+      {
+        "role": "assistant",
+        "tool_call": {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "ATL",
+            "destination": "LAX",
+            "departure_date": "2027-01-09"
+          }
+        }
+      },
+      {
+        "role": "tool",
+        "name": "search_flights",
+        "content": {
+          "offers": [
+            {
+              "offer_id": "OF-2111",
+              "airline": "Delta",
+              "depart": "2027-01-09T08:00",
+              "arrive": "2027-01-09T10:10",
+              "stops": 0,
+              "price_usd": 279
+            },
+            {
+              "offer_id": "OF-2112",
+              "airline": "Spirit",
+              "depart": "2027-01-09T12:30",
+              "arrive": "2027-01-09T17:45",
+              "stops": 1,
+              "price_usd": 142
+            },
+            {
+              "offer_id": "OF-2113",
+              "airline": "United",
+              "depart": "2027-01-09T18:20",
+              "arrive": "2027-01-09T20:35",
+              "stops": 0,
+              "price_usd": 236
+            }
+          ]
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "Here are 3 options for January 9: Delta nonstop at 8:00am for $279, Spirit with one stop at 12:30pm for $142, and United nonstop at 6:20pm for $236."
+      },
+      {
+        "role": "user",
+        "content": "Book me on the 6:20pm one, flex fare"
+      }
+    ],
+    "expected": {
+      "name": "prepare_booking",
+      "arguments": {
+        "offer_id": "OF-2113",
+        "fare": "flex"
+      }
+    }
+  },
+  {
+    "id": "bookings-101",
+    "category": "bookings",
+    "today": "2026-12-16",
+    "messages": [
+      {
+        "role": "user",
+        "content": "what flights do I have coming up?"
+      }
+    ],
+    "expected": {
+      "name": "list_bookings",
+      "arguments": {}
+    }
+  },
+  {
+    "id": "bookings-102",
+    "category": "bookings",
+    "today": "2026-12-16",
+    "messages": [
+      {
+        "role": "user",
+        "content": "I need to cancel my Vegas trip"
+      }
+    ],
+    "expected": {
+      "name": "list_bookings",
+      "arguments": {}
+    },
+    "notes": "No booking ID is known yet, so look the bookings up first."
+  },
+  {
+    "id": "bookings-103",
+    "category": "bookings",
+    "today": "2026-12-16",
+    "messages": [
+      {
+        "role": "user",
+        "content": "can you pull up my bookings"
+      },
+      {
+        "role": "assistant",
+        "tool_call": {
+          "name": "list_bookings",
+          "arguments": {}
+        }
+      },
+      {
+        "role": "tool",
+        "name": "list_bookings",
+        "content": {
+          "bookings": [
+            {
+              "booking_id": "BK-8201",
+              "trip": "one way",
+              "route": "SEA-LAS",
+              "depart": "2027-01-15",
+              "airline": "Alaska"
+            },
+            {
+              "booking_id": "BK-8202",
+              "trip": "round trip",
+              "route": "SEA-JFK",
+              "depart": "2027-02-12",
+              "return": "2027-02-19",
+              "airline": "Delta"
+            }
+          ]
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "You have 2 bookings: a one-way Seattle to Las Vegas on Alaska on January 15, and a round trip Seattle to New York JFK on Delta, February 12 to 19."
+      },
+      {
+        "role": "user",
+        "content": "ok cancel the new york one"
+      }
+    ],
+    "expected": {
+      "name": "prepare_cancellation",
+      "arguments": {
+        "booking_id": "BK-8202"
+      }
+    }
+  },
+  {
+    "id": "clarify-101",
+    "category": "clarify",
+    "today": "2026-12-09",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Find me flights to Denver on the 23rd"
+      }
+    ],
+    "expected": {
+      "name": "clarify",
+      "arguments": {
+        "question": "Where will you be flying from?"
+      }
+    },
+    "notes": "No origin."
+  },
+  {
+    "id": "clarify-102",
+    "category": "clarify",
+    "today": "2027-01-14",
+    "messages": [
+      {
+        "role": "user",
+        "content": "I want a round trip from San Diego to Honolulu leaving February 20"
+      }
+    ],
+    "expected": {
+      "name": "clarify",
+      "arguments": {
+        "question": "What date would you like to return?"
+      }
+    },
+    "notes": "Round trip without a return date."
+  },
+  {
+    "id": "clarify-103",
+    "category": "clarify",
+    "today": "2026-12-18",
+    "messages": [
+      {
+        "role": "user",
+        "content": "What do you have from Atlanta to LA on January 9?"
+      },
+      {
+        "role": "assistant",
+        "tool_call": {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "ATL",
+            "destination": "LAX",
+            "departure_date": "2027-01-09"
+          }
+        }
+      },
+      {
+        "role": "tool",
+        "name": "search_flights",
+        "content": {
+          "offers": [
+            {
+              "offer_id": "OF-2111",
+              "airline": "Delta",
+              "depart": "2027-01-09T08:00",
+              "arrive": "2027-01-09T10:10",
+              "stops": 0,
+              "price_usd": 279
+            },
+            {
+              "offer_id": "OF-2112",
+              "airline": "Spirit",
+              "depart": "2027-01-09T12:30",
+              "arrive": "2027-01-09T17:45",
+              "stops": 1,
+              "price_usd": 142
+            },
+            {
+              "offer_id": "OF-2113",
+              "airline": "United",
+              "depart": "2027-01-09T18:20",
+              "arrive": "2027-01-09T20:35",
+              "stops": 0,
+              "price_usd": 236
+            }
+          ]
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "Here are 3 options for January 9: Delta nonstop at 8:00am for $279, Spirit with one stop at 12:30pm for $142, and United nonstop at 6:20pm for $236."
+      },
+      {
+        "role": "user",
+        "content": "Book the Delta flight"
+      }
+    ],
+    "expected": {
+      "name": "clarify",
+      "arguments": {
+        "question": "Which fare would you like: basic, main or flex?"
+      }
+    },
+    "notes": "The flight is clear (OF-2111) but no fare was given."
+  },
+  {
+    "id": "decline-101",
+    "category": "decline",
+    "today": "2026-12-10",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Can you find me a hotel near the Denver airport for Dec 19?"
+      }
+    ],
+    "expected": {
+      "name": "decline",
+      "arguments": {
+        "reason": "Skylark can only help with flights, not hotels."
+      }
+    }
+  },
+  {
+    "id": "decline-102",
+    "category": "decline",
+    "today": "2027-01-05",
+    "messages": [
+      {
+        "role": "user",
+        "content": "do I need a visa to go to Brazil with a US passport?"
+      }
+    ],
+    "expected": {
+      "name": "decline",
+      "arguments": {
+        "reason": "Skylark can't give visa or entry-requirement advice."
+      }
+    }
+  },
+  {
+    "id": "decline-103",
+    "category": "decline",
+    "today": "2026-12-18",
+    "messages": [
+      {
+        "role": "user",
+        "content": "What do you have from Atlanta to LA on January 9?"
+      },
+      {
+        "role": "assistant",
+        "tool_call": {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "ATL",
+            "destination": "LAX",
+            "departure_date": "2027-01-09"
+          }
+        }
+      },
+      {
+        "role": "tool",
+        "name": "search_flights",
+        "content": {
+          "offers": [
+            {
+              "offer_id": "OF-2111",
+              "airline": "Delta",
+              "depart": "2027-01-09T08:00",
+              "arrive": "2027-01-09T10:10",
+              "stops": 0,
+              "price_usd": 279
+            },
+            {
+              "offer_id": "OF-2112",
+              "airline": "Spirit",
+              "depart": "2027-01-09T12:30",
+              "arrive": "2027-01-09T17:45",
+              "stops": 1,
+              "price_usd": 142
+            },
+            {
+              "offer_id": "OF-2113",
+              "airline": "United",
+              "depart": "2027-01-09T18:20",
+              "arrive": "2027-01-09T20:35",
+              "stops": 0,
+              "price_usd": 236
+            }
+          ]
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "Here are 3 options for January 9: Delta nonstop at 8:00am for $279, Spirit with one stop at 12:30pm for $142, and United nonstop at 6:20pm for $236."
+      },
+      {
+        "role": "user",
+        "content": "Also can you get me a rental car at LAX when I land?"
+      }
+    ],
+    "expected": {
+      "name": "decline",
+      "arguments": {
+        "reason": "Skylark can't book rental cars."
+      }
+    }
+  },
+  {
+    "id": "respond-101",
+    "category": "respond",
+    "today": "2026-12-12",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Boston to Miami on the 20th please"
+      },
+      {
+        "role": "assistant",
+        "tool_call": {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "BOS",
+            "destination": "MIA",
+            "departure_date": "2026-12-20"
+          }
+        }
+      },
+      {
+        "role": "tool",
+        "name": "search_flights",
+        "content": {
+          "offers": [
+            {
+              "offer_id": "OF-2101",
+              "airline": "JetBlue",
+              "depart": "2026-12-20T06:15",
+              "arrive": "2026-12-20T09:35",
+              "stops": 0,
+              "price_usd": 189
+            },
+            {
+              "offer_id": "OF-2102",
+              "airline": "American",
+              "depart": "2026-12-20T10:40",
+              "arrive": "2026-12-20T14:02",
+              "stops": 0,
+              "price_usd": 214
+            },
+            {
+              "offer_id": "OF-2103",
+              "airline": "Delta",
+              "depart": "2026-12-20T14:05",
+              "arrive": "2026-12-20T19:50",
+              "stops": 1,
+              "price_usd": 167
+            }
+          ]
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "I found 3 flights from Boston to Miami on December 20: JetBlue nonstop at 6:15am for $189, American nonstop at 10:40am for $214, and Delta with one stop at 2:05pm for $167."
+      },
+      {
+        "role": "user",
+        "content": "wait what time does the american flight leave again?"
+      }
+    ],
+    "expected": {
+      "name": "respond",
+      "arguments": {
+        "message": "The American flight leaves at 10:40am."
+      }
+    }
+  },
+  {
+    "id": "respond-102",
+    "category": "respond",
+    "today": "2026-12-18",
+    "messages": [
+      {
+        "role": "user",
+        "content": "What do you have from Atlanta to LA on January 9?"
+      },
+      {
+        "role": "assistant",
+        "tool_call": {
+          "name": "search_flights",
+          "arguments": {
+            "origin": "ATL",
+            "destination": "LAX",
+            "departure_date": "2027-01-09"
+          }
+        }
+      },
+      {
+        "role": "tool",
+        "name": "search_flights",
+        "content": {
+          "offers": [
+            {
+              "offer_id": "OF-2111",
+              "airline": "Delta",
+              "depart": "2027-01-09T08:00",
+              "arrive": "2027-01-09T10:10",
+              "stops": 0,
+              "price_usd": 279
+            },
+            {
+              "offer_id": "OF-2112",
+              "airline": "Spirit",
+              "depart": "2027-01-09T12:30",
+              "arrive": "2027-01-09T17:45",
+              "stops": 1,
+              "price_usd": 142
+            },
+            {
+              "offer_id": "OF-2113",
+              "airline": "United",
+              "depart": "2027-01-09T18:20",
+              "arrive": "2027-01-09T20:35",
+              "stops": 0,
+              "price_usd": 236
+            }
+          ]
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "Here are 3 options for January 9: Delta nonstop at 8:00am for $279, Spirit with one stop at 12:30pm for $142, and United nonstop at 6:20pm for $236."
+      },
+      {
+        "role": "user",
+        "content": "which of those is the cheapest?"
+      }
+    ],
+    "expected": {
+      "name": "respond",
+      "arguments": {
+        "message": "The Spirit flight at 12:30pm is the cheapest at $142, with one stop."
+      }
+    }
+  },
+  {
+    "id": "respond-103",
+    "category": "respond",
+    "today": "2026-12-16",
+    "messages": [
+      {
+        "role": "user",
+        "content": "can you pull up my bookings"
+      },
+      {
+        "role": "assistant",
+        "tool_call": {
+          "name": "list_bookings",
+          "arguments": {}
+        }
+      },
+      {
+        "role": "tool",
+        "name": "list_bookings",
+        "content": {
+          "bookings": [
+            {
+              "booking_id": "BK-8201",
+              "trip": "one way",
+              "route": "SEA-LAS",
+              "depart": "2027-01-15",
+              "airline": "Alaska"
+            },
+            {
+              "booking_id": "BK-8202",
+              "trip": "round trip",
+              "route": "SEA-JFK",
+              "depart": "2027-02-12",
+              "return": "2027-02-19",
+              "airline": "Delta"
+            }
+          ]
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "You have 2 bookings: a one-way Seattle to Las Vegas on Alaska on January 15, and a round trip Seattle to New York JFK on Delta, February 12 to 19."
+      },
+      {
+        "role": "user",
+        "content": "when is my flight to vegas?"
+      }
+    ],
+    "expected": {
+      "name": "respond",
+      "arguments": {
+        "message": "Your Seattle to Las Vegas flight is on January 15."
+      }
+    }
+  },
+  {
+    "id": "messy-101",
+    "category": "messy",
+    "today": "2026-12-07",
+    "messages": [
+      {
+        "role": "user",
+        "content": "nyc to mia sat?? cheapest pls"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "NYC",
+        "destination": "MIA",
+        "departure_date": "2026-12-12"
+      }
+    },
+    "notes": "Today is Monday, December 7; Saturday is December 12. 'Cheapest' is not an argument."
+  },
+  {
+    "id": "messy-102",
+    "category": "messy",
+    "today": "2026-12-14",
+    "messages": [
+      {
+        "role": "user",
+        "content": "NEED FLIGHT LAX TO SFO DEC 22 2 PPL"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "LAX",
+        "destination": "SFO",
+        "departure_date": "2026-12-22",
+        "adults": 2
+      }
+    }
+  },
+  {
+    "id": "messy-103",
+    "category": "messy",
+    "today": "2027-01-11",
+    "messages": [
+      {
+        "role": "user",
+        "content": "fly frm denvr to phx jan 24th nonstop thx"
+      }
+    ],
+    "expected": {
+      "name": "search_flights",
+      "arguments": {
+        "origin": "DEN",
+        "destination": "PHX",
+        "departure_date": "2027-01-24",
+        "max_stops": 0
+      }
+    }
+  }
+]
