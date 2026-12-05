@@ -78,7 +78,8 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   function card(kind, title, r) {
-    const status = r.valid ? '<span class="pill ok">✓ valid call</span>'
+    const status = r.valid
+      ? '<span class="pill ok" title="Checks the format only. Correctness needs an answer key, as in the 100-case exam.">✓ well-formed</span>'
       : `<span class="pill bad">✗ ${r.call ? "breaks the contract" : "no JSON call"}</span>`;
     const body = r.valid ? `<p class="summary">${esc(r.summary)}</p>` : `<p class="error">${esc(r.error)}</p>`;
     const raw = r.call ? JSON.stringify(r.call, null, 2) : r.raw;

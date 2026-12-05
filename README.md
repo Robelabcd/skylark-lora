@@ -75,7 +75,18 @@ Type a request and see the trained model's tool call next to the untrained model
 python -m skylark_lora.demo --adapter runs/lora-r16-v2/best.safetensors
 ```
 
-Then open http://localhost:8000. The demo uses the exam's prompt and checks each answer against the tool contract, like the scorer.
+Then open http://localhost:8000. The demo uses the exam's prompt and checks each answer against the tool contract, like the scorer. "✓ well-formed" means the call follows the contract; whether it is the right call needs an answer key, which only the exam has.
+
+**Running on an M1 Mac with macOS 14.** PyTorch 2.15 crashes on the GPU on macOS 14.2.1, transformers needs PyTorch 2.6 or newer, and the M1 has no native bfloat16. So the demo runs in its own environment with PyTorch 2.6.0 and float16:
+
+```
+python3 -m venv ~/torchtest
+source ~/torchtest/bin/activate
+pip install -e . "torch==2.6.0" transformers safetensors numpy
+python -m skylark_lora.demo --adapter runs/lora-r16-v2/best.safetensors --dtype float16
+```
+
+Expect about 15–30 seconds per answer on an 8 GB M1.
 
 ## License
 
