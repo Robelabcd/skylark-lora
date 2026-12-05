@@ -148,6 +148,43 @@ anything else. Data v2 should:
 100 cases will look somewhat better than it really is. To measure it honestly, v2 is also
 scored on a small set of fresh hand-written cases that were not used in this analysis.
 
+## 7. Step 9 result: data v2
+
+Data v2 fills the three gaps above and changes nothing else (same model, settings, seed and 4,000 examples). The prediction was: the targeted failure groups should be fixed, and the untouched one (held-out airports) should not.
+
+| | First adapter (v1 data) | Data v2 |
+|---|---|---|
+| Accuracy (95% range) | 81% (72–88%) | **91% (84–95%)** |
+| Over-calling | 21% | **4%** |
+| Under-calling | 3% | 1% |
+| Held-out airports | 6/9 | 6/9 |
+
+**Paired comparison** (same 100 cases): 14 fixed, 4 broken, McNemar p = 0.031. A real improvement, but a smaller and less certain one than 41% → 81%.
+
+**The 19 labelled failures of the first adapter, under v2:**
+
+| Group | Fixed by v2 | Targeted by v2? |
+|---|---|---|
+| Drops the number of travellers | 4 of 4 | Yes |
+| Acts when it should ask | 4 of 5 | Yes |
+| Asks when it should act or decline | 3 of 3 | Indirectly (complete counterparts) |
+| "Cheap" triggers a made-up price lookup | 2 of 2 | Yes |
+| Date or city mix-up | 1 of 2 | No |
+| Unseen airport name or code | 0 of 3 | No (held out on purpose) |
+
+The prediction held: every targeted group improved, the held-out airports did not. The one "acts when it should ask" case left is the ambiguous Portland, which OpenAI also gets wrong.
+
+**The 4 cases v2 broke**, two of them caused by the v2 fixes themselves:
+
+- `simple_search-007`: "Planning Vegas **with friends**" → v2 invents `adults: 3`. An overcorrection of the travellers fix: the count was never stated.
+- `follow_up-009`: "Can you **track** that nonstop ticket?" → v2 asks which fare. An overcorrection of the new "no fare chosen" clarify scenarios: tracking is not booking.
+- `city_airport-007`: "Tokyo, specifically Haneda" → the metro code TYO instead of HND.
+- `relative_date-009`: "return Sunday" → one day late, the same weekday-arithmetic slip as `relative_date-001`.
+
+**What is left** (9 failures): 3 unseen airports (one now hallucinated as BOS), 3 weekday or airport-detail slips, the Portland ambiguity, and the 2 overcorrections. These would need different fixes: unseen airports need knowledge the model lacks; weekday arithmetic might need the date tool to resolve "this Friday" instead of the model.
+
+**Caveat.** The gaps were found on this test set, so this 91% is somewhat optimistic. The fresh hand-written cases (Anjali) are the honest check.
+
 ## Reproduce
 
 ```

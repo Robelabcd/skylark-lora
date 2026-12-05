@@ -8,7 +8,7 @@ Final project for CSCI 6366 (Neural Networks and Deep Learning), George Washingt
 
 This project fine-tunes a small open model, **Qwen3-1.7B**, for that task using **LoRA (Low-Rank Adaptation) implemented from scratch in PyTorch** and verified against Hugging Face PEFT. It compares the fine-tuned model with prompting baselines and a commercial model on accuracy, latency and cost.
 
-**Results so far:** before fine-tuning, Qwen3-1.7B answers 41% of the 100 test cases correctly zero-shot and 45% few-shot, with 100% valid JSON. Its errors are judgment and knowledge (airport codes, dates, when to ask or decline), not formatting. A commercial model (OpenAI `gpt-6.1-terra`) scores 98% on the same test set. **After LoRA fine-tuning** (6.4M trainable parameters, one L4 GPU, 143 minutes), Qwen3-1.7B scores **81%**.
+**Results so far:** before fine-tuning, Qwen3-1.7B answers 41% of the 100 test cases correctly zero-shot and 45% few-shot, with 100% valid JSON. Its errors are judgment and knowledge (airport codes, dates, when to ask or decline), not formatting. A commercial model (OpenAI `gpt-6.1-terra`) scores 98% on the same test set. **After LoRA fine-tuning** (6.4M trainable parameters, one L4 GPU, 143 minutes), Qwen3-1.7B scores **81%**. With training data v2, which fills gaps found by error analysis, it scores **91%**.
 
 ## Team
 
@@ -40,7 +40,7 @@ No external dataset is used; all data was created for this project.
 | 6. LoRA from scratch, verified against PEFT ([`docs/lora.md`](docs/lora.md)) | ✅ |
 | 7. Training loop and fine-tuning ([`docs/training.md`](docs/training.md), [`notebooks/02_train.ipynb`](notebooks/02_train.ipynb)) | ✅ 81% (from 41%) |
 | 8. Evaluation and error analysis ([`docs/error_analysis.md`](docs/error_analysis.md)) | ✅ 44 fixed, 4 broken; most failures trace to data gaps |
-| 9. Data v2 and ablations ([`docs/data.md`](docs/data.md#data-v2-step-9)) | Code done; training runs next |
+| 9. Data v2 and ablations ([`docs/data.md`](docs/data.md#data-v2-step-9), [`docs/error_analysis.md`](docs/error_analysis.md)) | Data v2: ✅ 91%; ablations next |
 
 Design decisions and their reasons: [`docs/decisions.md`](docs/decisions.md).
 

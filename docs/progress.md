@@ -6,7 +6,7 @@ Read this first at the start of every session. Update it at the end of every ses
 
 **Step 9: training runs on Colab.** The code is built and tested: data v2, the notebook's run settings, `--test-file`, and the analysis of new runs. Next:
 
-1. **Run 1, data v2:** in `notebooks/02_train.ipynb` cell 0, keep `RUN_NAME = "lora-r16-v2"`, `DATA_VERSION = "v2"`, `LIMIT = None`, `RANK = 16`. Run all cells (about 2.4 h on an L4).
+1. ✅ **Run 1, data v2:** done Dec 4–5, **91%** (from 81%), over-calling 4%. See `docs/error_analysis.md` section 7.
 2. **Run 2, data size:** `RUN_NAME = "lora-r16-n1000"`, `DATA_VERSION = "v1"`, `LIMIT = 1000`, `RANK = 16` (about 40 min).
 3. **Run 3, rank 4** (if time): `RUN_NAME = "lora-r4"`, `DATA_VERSION = "v1"`, `LIMIT = None`, `RANK = 4`.
 4. After each run: unzip `<run>_results.zip` into the repo, commit, then `python -m skylark_lora.analysis --charts`.
@@ -40,7 +40,8 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 |---|---|---|---|---|---|
 | Qwen3-1.7B (before LoRA) | Zero-shot | 41% | 100% | 39% | 4.6 s (T4) |
 | Qwen3-1.7B (before LoRA) | Few-shot | 45% | 100% | 50% | 5.3 s (T4) |
-| **Qwen3-1.7B + LoRA r=16** | Zero-shot | **81%** | 100% | 21% | (Step 8) |
+| Qwen3-1.7B + LoRA r=16 (v1 data) | Zero-shot | 81% | 100% | 21% | 2.4 s (L4) |
+| **Qwen3-1.7B + LoRA r=16 (data v2)** | Zero-shot | **91%** | 100% | 4% | 2.4 s (L4) |
 | OpenAI gpt-6.1-terra | Zero-shot | 98% | 100% | 4% | 1.6 s ($0.88 per 1,000 requests) |
 | OpenAI gpt-6.1-terra | Few-shot | 98% | 100% | 4% | 1.5 s ($1.01 per 1,000 requests) |
 
@@ -62,6 +63,13 @@ Main failure patterns: invented airport codes (Orlando → ORL), wrong dates (ye
 | First training run | L4, 143 min, peak GPU memory 5.9 GB; dev loss 0.071 → 0.0099 (best at update 450 of 500); 3,994 train / 397 dev used, 9 skipped for length |
 
 ## Session log
+
+### 2026-12-04/05: Step 9 run 1 (data v2)
+
+- L4, 143 minutes, peak 5.9 GB; 3,994 train / 398 dev used (8 skipped for length). Dev loss fell at every check, 0.072 → 0.0089 (best at the last update, 500).
+- Exam: **91%** (95% range 84–95%), over-calling 21% → 4%, format 100%. Against the first adapter: 14 fixed, 4 broken, McNemar p = 0.031.
+- Labelled failures fixed by v2: travellers 4/4, acts-instead-of-asking 4/5, asks-instead-of-acting 3/3, "cheap" 2/2, date/city 1/2, unseen airports 0/3 (held out on purpose). The Step 8 prediction held.
+- Two of the 4 broken cases are overcorrections caused by the v2 fixes: "with friends" → invented `adults: 3`; "track that ticket" → asked for a fare.
 
 ### 2026-12-04: Step 9 code (data v2)
 

@@ -47,3 +47,4 @@
 | 2026-12-04 | v2 keeps the size (4,000), category mix and seed of v1 | The v1-versus-v2 comparison then changes what the data says, not how much there is |
 | 2026-12-04 | Every new "ask" scenario in v2 has a complete counterpart that must be acted on | Prevents trading over-calling for over-asking |
 | 2026-12-04 | Step 9 runs: data v2, then 1,000 examples, then rank 4 if time allows; alpha = 2 × rank in every run | Data v2 tests the main claim; the other two answer common questions cheaply; constant scaling isolates rank |
+| 2026-12-05 | The data v2 adapter (91%) becomes the main model for the demo; the v1 adapter stays as the comparison | Higher accuracy and far less over-calling; both adapters are kept on Drive |

@@ -5,6 +5,7 @@ import json
 import pytest
 
 from skylark_lora.analysis import (
+    EXPERIMENTS,
     RESULTS,
     RUNS,
     TRAINED,
@@ -190,9 +191,8 @@ def test_travellers_early_vs_late_phrasing():
 
 def test_summary_matches_the_committed_results():
     summary = build_summary()
-    first_five = list(RUNS)[:5]
-    assert list(summary["runs"]) == first_five
-    assert summary["experiments"] == {}
+    assert list(summary["runs"])[:5] == list(RUNS)[:5]
+    assert set(summary["experiments"]) <= set(EXPERIMENTS)
     assert summary["runs"][TRAINED]["accuracy"] == 0.81
     effect = summary["training_effect"]
     assert effect["counts"] == {
@@ -277,3 +277,13 @@ def test_fresh_summary(tmp_path):
     assert summary["runs"][TRAINED]["accuracy"] == 0.0
     assert summary["runs"]["LoRA r16, data v2"]["accuracy"] == 1.0
     assert summary["vs_first_adapter"]["LoRA r16, data v2"]["counts"]["fixed"] == 2
+
+
+def test_data_v2_result_is_recorded():
+    """Step 9 run 1: the committed data v2 answers and their comparison."""
+    summary = build_summary()
+    v2 = summary["experiments"]["LoRA r16, data v2"]
+    assert summary["runs"]["LoRA r16, data v2"]["accuracy"] == 0.91
+    assert (v2["counts"]["fixed"], v2["counts"]["broken"]) == (14, 4)
+    fixed = {g["group"]: g["now_right"] for g in v2["labelled_failures"]}
+    assert fixed["travellers_dropped"] == 4 and fixed["unseen_airport"] == 0
