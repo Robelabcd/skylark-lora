@@ -7,7 +7,7 @@ Read this first at the start of every session. Update it at the end of every ses
 **Step 9: training runs on Colab.** The code is built and tested: data v2, the notebook's run settings, `--test-file`, and the analysis of new runs. Next:
 
 1. ✅ **Run 1, data v2:** done Dec 4–5, **91%** (from 81%), over-calling 4%. See `docs/error_analysis.md` section 7.
-2. **Run 2, data size:** `RUN_NAME = "lora-r16-n1000"`, `DATA_VERSION = "v1"`, `LIMIT = 1000`, `RANK = 16` (about 40 min).
+2. ✅ **Run 2, data size:** done Dec 5, **74%** with 1,000 examples (37 min). See `docs/error_analysis.md` section 8.
 3. **Run 3, rank 4** (if time): `RUN_NAME = "lora-r4"`, `DATA_VERSION = "v1"`, `LIMIT = None`, `RANK = 4`.
 4. After each run: unzip `<run>_results.zip` into the repo, commit, then `python -m skylark_lora.analysis --charts`.
 5. When Anjali's `data/eval/fresh_set.json` is merged: run notebook cells 0 to 4, then cell 11 (all adapters on the fresh cases). She runs OpenAI on it with `run_openai --test-file data/eval/fresh_set.json --out results/fresh/openai_gpt-6.1-terra_zero_shot.jsonl`.
@@ -42,6 +42,7 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 | Qwen3-1.7B (before LoRA) | Few-shot | 45% | 100% | 50% | 5.3 s (T4) |
 | Qwen3-1.7B + LoRA r=16 (v1 data) | Zero-shot | 81% | 100% | 21% | 2.4 s (L4) |
 | **Qwen3-1.7B + LoRA r=16 (data v2)** | Zero-shot | **91%** | 100% | 4% | 2.4 s (L4) |
+| Qwen3-1.7B + LoRA r=16, 1,000 examples (v1 data) | Zero-shot | 74% | 100% | 29% | (L4) |
 | OpenAI gpt-6.1-terra | Zero-shot | 98% | 100% | 4% | 1.6 s ($0.88 per 1,000 requests) |
 | OpenAI gpt-6.1-terra | Few-shot | 98% | 100% | 4% | 1.5 s ($1.01 per 1,000 requests) |
 
@@ -63,6 +64,13 @@ Main failure patterns: invented airport codes (Orlando → ORL), wrong dates (ye
 | First training run | L4, 143 min, peak GPU memory 5.9 GB; dev loss 0.071 → 0.0099 (best at update 450 of 500); 3,994 train / 397 dev used, 9 skipped for length |
 
 ## Session log
+
+### 2026-12-05: Step 9 run 2 (1,000 examples)
+
+- L4, 37 minutes, 126 updates, peak 5.9 GB; 998 train / 397 dev used. Dev loss 0.064 → 0.043 (best at the last update).
+- Exam: **74%** (95% range 65–82%), over-calling 29%. Against base Qwen: 38 fixed, 5 broken. Against 4,000 examples: 3 fixed, 10 broken, McNemar p = 0.092 (not significant with 100 cases).
+- Finding: 1,000 examples give 33 of the 40 points for a quarter of the training time; the extra data mainly improves judgment (clarify 43% → 57%).
+- Notebook cell 11 fixed: `git pull` failed because this session had already written result files that were committed later. The cell now fetches only `data/eval/fresh_set.json`.
 
 ### 2026-12-04/05: Step 9 run 1 (data v2)
 

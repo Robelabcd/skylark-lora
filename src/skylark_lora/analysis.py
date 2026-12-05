@@ -440,7 +440,7 @@ def format_report(summary: dict[str, Any]) -> str:
     for name, run in summary["runs"].items():
         low, high = run["range_95"]
         lines.append(
-            f"  {name:<18} {run['accuracy']:.0%}  ({low:.0%}-{high:.0%})  "
+            f"  {name:<26} {run['accuracy']:.0%}  ({low:.0%}-{high:.0%})  "
             f"over-calling {run['over_calling']:.0%}"
         )
     effect = summary["training_effect"]
@@ -458,7 +458,7 @@ def format_report(summary: dict[str, Any]) -> str:
         "Held-out airports (never in training)",
     ]
     for name, part in summary["held_out_airports"].items():
-        lines.append(f"  {name:<18} {part['correct']}/{part['total']}")
+        lines.append(f"  {name:<26} {part['correct']}/{part['total']}")
     lines += ["", "Failure groups (Qwen + LoRA r16)"]
     for group in summary["failure_groups"]:
         lines.append(f"  {group['count']:>2}  {group['description']}")

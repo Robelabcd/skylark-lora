@@ -185,6 +185,21 @@ The prediction held: every targeted group improved, the held-out airports did no
 
 **Caveat.** The gaps were found on this test set, so this 91% is somewhat optimistic. The fresh hand-written cases (Anjali) are the honest check.
 
+## 8. Step 9 ablation: how much data is needed?
+
+Same v1 data and settings as the first adapter, but only the first 1,000 of the 4,000 examples (126 updates instead of 500).
+
+| | Base Qwen | LoRA, 1,000 examples | LoRA, 4,000 examples |
+|---|---|---|---|
+| Accuracy (95% range) | 41% (32–51%) | **74% (65–82%)** | 81% (72–88%) |
+| Over-calling | 39% | 29% | 21% |
+| Training time (L4) | — | **37 min** | 143 min |
+| Best dev loss | — | 0.043 | 0.0099 |
+
+- **Most of the gain comes from the first 1,000 examples.** Against base Qwen: 38 fixed, 5 broken (p ≈ 2.5 × 10⁻⁷). That is 33 of the 40 points for a quarter of the training time.
+- **More data still helps, but this test set can't prove it.** 4,000 examples against 1,000: 81% vs 74%, 10 cases better and 3 worse, McNemar p = 0.092. The direction is consistent (lower dev loss, less over-calling, better clarify: 57% vs 43%), but with 100 cases a 7-point gap is not statistically certain.
+- **What the extra data buys** is mostly judgment: when to ask (clarify 43% → 57%), follow-ups and bookings. The easy patterns (decline, respond, city codes) are already learned at 1,000.
+
 ## Reproduce
 
 ```

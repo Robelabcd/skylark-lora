@@ -157,6 +157,33 @@
         "wrong_action": 2
       },
       "median_latency_s": 2.44
+    },
+    "LoRA r16, 1,000 examples": {
+      "accuracy": 0.74,
+      "range_95": [
+        0.646,
+        0.816
+      ],
+      "over_calling": 0.2857,
+      "under_calling": 0.0694,
+      "by_category": {
+        "simple_search": 0.8667,
+        "search_options": 0.4167,
+        "relative_date": 0.7,
+        "city_airport": 1.0,
+        "follow_up": 0.8,
+        "bookings": 0.75,
+        "clarify": 0.4286,
+        "decline": 1.0,
+        "respond": 1.0,
+        "messy": 0.75
+      },
+      "errors": {
+        "wrong_arguments": 9,
+        "invalid_arguments": 5,
+        "wrong_action": 12
+      },
+      "median_latency_s": 2.55
     }
   },
   "training_effect": {
@@ -444,6 +471,15 @@
       "wrong_ids": []
     },
     "LoRA r16, data v2": {
+      "correct": 6,
+      "total": 9,
+      "wrong_ids": [
+        "search_options-012",
+        "simple_search-009",
+        "simple_search-015"
+      ]
+    },
+    "LoRA r16, 1,000 examples": {
       "correct": 6,
       "total": 9,
       "wrong_ids": [
@@ -825,6 +861,163 @@
           "description": "'Cheap' triggers a made-up price lookup",
           "count": 2,
           "now_right": 2
+        },
+        {
+          "group": "date_or_city_mixup",
+          "description": "Date or city mix-up",
+          "count": 2,
+          "now_right": 1
+        }
+      ]
+    },
+    "LoRA r16, 1,000 examples": {
+      "counts": {
+        "both_right": 71,
+        "fixed": 3,
+        "broken": 10,
+        "both_wrong": 16
+      },
+      "ids": {
+        "both_right": [
+          "bookings-001",
+          "bookings-002",
+          "bookings-003",
+          "bookings-004",
+          "bookings-007",
+          "bookings-008",
+          "city_airport-001",
+          "city_airport-002",
+          "city_airport-003",
+          "city_airport-004",
+          "city_airport-005",
+          "city_airport-006",
+          "city_airport-007",
+          "city_airport-008",
+          "clarify-002",
+          "clarify-003",
+          "clarify-007",
+          "clarify-009",
+          "clarify-010",
+          "clarify-012",
+          "decline-001",
+          "decline-002",
+          "decline-003",
+          "decline-004",
+          "decline-006",
+          "decline-007",
+          "decline-008",
+          "follow_up-001",
+          "follow_up-003",
+          "follow_up-004",
+          "follow_up-005",
+          "follow_up-006",
+          "follow_up-007",
+          "follow_up-010",
+          "follow_up-011",
+          "follow_up-012",
+          "follow_up-013",
+          "follow_up-014",
+          "follow_up-015",
+          "messy-002",
+          "messy-003",
+          "messy-004",
+          "relative_date-002",
+          "relative_date-003",
+          "relative_date-004",
+          "relative_date-005",
+          "relative_date-007",
+          "relative_date-010",
+          "respond-001",
+          "respond-002",
+          "respond-003",
+          "respond-004",
+          "respond-005",
+          "respond-006",
+          "search_options-003",
+          "search_options-004",
+          "search_options-005",
+          "search_options-009",
+          "search_options-010",
+          "simple_search-001",
+          "simple_search-002",
+          "simple_search-003",
+          "simple_search-005",
+          "simple_search-006",
+          "simple_search-007",
+          "simple_search-008",
+          "simple_search-010",
+          "simple_search-011",
+          "simple_search-012",
+          "simple_search-013",
+          "simple_search-014"
+        ],
+        "fixed": [
+          "decline-005",
+          "relative_date-006",
+          "simple_search-004"
+        ],
+        "broken": [
+          "bookings-005",
+          "clarify-001",
+          "clarify-013",
+          "follow_up-002",
+          "follow_up-008",
+          "follow_up-009",
+          "relative_date-008",
+          "relative_date-009",
+          "search_options-008",
+          "search_options-011"
+        ],
+        "both_wrong": [
+          "bookings-006",
+          "clarify-004",
+          "clarify-005",
+          "clarify-006",
+          "clarify-008",
+          "clarify-011",
+          "clarify-014",
+          "messy-001",
+          "relative_date-001",
+          "search_options-001",
+          "search_options-002",
+          "search_options-006",
+          "search_options-007",
+          "search_options-012",
+          "simple_search-009",
+          "simple_search-015"
+        ]
+      },
+      "mcnemar_p": 0.09228515625,
+      "labelled_failures": [
+        {
+          "group": "travellers_dropped",
+          "description": "Drops the number of travellers",
+          "count": 4,
+          "now_right": 0
+        },
+        {
+          "group": "acts_instead_of_asking",
+          "description": "Acts when it should ask",
+          "count": 5,
+          "now_right": 0
+        },
+        {
+          "group": "unseen_airport",
+          "description": "Unseen airport name or code",
+          "count": 3,
+          "now_right": 0
+        },
+        {
+          "group": "asks_instead_of_acting",
+          "description": "Asks when it should act or decline",
+          "count": 3,
+          "now_right": 2
+        },
+        {
+          "group": "cheap_triggers_price_lookup",
+          "description": "'Cheap' triggers a made-up price lookup",
+          "count": 2,
+          "now_right": 0
         },
         {
           "group": "date_or_city_mixup",

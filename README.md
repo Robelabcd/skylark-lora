@@ -40,7 +40,7 @@ No external dataset is used; all data was created for this project.
 | 6. LoRA from scratch, verified against PEFT ([`docs/lora.md`](docs/lora.md)) | ✅ |
 | 7. Training loop and fine-tuning ([`docs/training.md`](docs/training.md), [`notebooks/02_train.ipynb`](notebooks/02_train.ipynb)) | ✅ 81% (from 41%) |
 | 8. Evaluation and error analysis ([`docs/error_analysis.md`](docs/error_analysis.md)) | ✅ 44 fixed, 4 broken; most failures trace to data gaps |
-| 9. Data v2 and ablations ([`docs/data.md`](docs/data.md#data-v2-step-9), [`docs/error_analysis.md`](docs/error_analysis.md)) | Data v2: ✅ 91%; ablations next |
+| 9. Data v2 and ablations ([`docs/data.md`](docs/data.md#data-v2-step-9), [`docs/error_analysis.md`](docs/error_analysis.md)) | Data v2: ✅ 91%; 1,000 examples: 74%; rank 4 next |
 
 Design decisions and their reasons: [`docs/decisions.md`](docs/decisions.md).
 

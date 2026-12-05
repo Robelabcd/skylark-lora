@@ -287,3 +287,12 @@ def test_data_v2_result_is_recorded():
     assert (v2["counts"]["fixed"], v2["counts"]["broken"]) == (14, 4)
     fixed = {g["group"]: g["now_right"] for g in v2["labelled_failures"]}
     assert fixed["travellers_dropped"] == 4 and fixed["unseen_airport"] == 0
+
+
+def test_data_size_result_is_recorded():
+    """Step 9 run 2: 1,000 examples instead of 4,000."""
+    summary = build_summary()
+    run = summary["experiments"]["LoRA r16, 1,000 examples"]
+    assert summary["runs"]["LoRA r16, 1,000 examples"]["accuracy"] == 0.74
+    assert (run["counts"]["fixed"], run["counts"]["broken"]) == (3, 10)
+    assert round(run["mcnemar_p"], 3) == 0.092
