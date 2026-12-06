@@ -184,6 +184,33 @@
         "wrong_action": 12
       },
       "median_latency_s": 2.55
+    },
+    "LoRA r4": {
+      "accuracy": 0.85,
+      "range_95": [
+        0.767,
+        0.907
+      ],
+      "over_calling": 0.1429,
+      "under_calling": 0.0139,
+      "by_category": {
+        "simple_search": 0.8,
+        "search_options": 0.6667,
+        "relative_date": 0.9,
+        "city_airport": 1.0,
+        "follow_up": 0.9333,
+        "bookings": 0.875,
+        "clarify": 0.7143,
+        "decline": 1.0,
+        "respond": 1.0,
+        "messy": 0.75
+      },
+      "errors": {
+        "wrong_arguments": 8,
+        "invalid_arguments": 3,
+        "wrong_action": 4
+      },
+      "median_latency_s": 2.65
     }
   },
   "training_effect": {
@@ -480,6 +507,15 @@
       ]
     },
     "LoRA r16, 1,000 examples": {
+      "correct": 6,
+      "total": 9,
+      "wrong_ids": [
+        "search_options-012",
+        "simple_search-009",
+        "simple_search-015"
+      ]
+    },
+    "LoRA r4": {
       "correct": 6,
       "total": 9,
       "wrong_ids": [
@@ -1026,6 +1062,368 @@
           "now_right": 1
         }
       ]
+    },
+    "LoRA r4": {
+      "counts": {
+        "both_right": 80,
+        "fixed": 5,
+        "broken": 1,
+        "both_wrong": 14
+      },
+      "ids": {
+        "both_right": [
+          "bookings-001",
+          "bookings-002",
+          "bookings-003",
+          "bookings-004",
+          "bookings-005",
+          "bookings-007",
+          "bookings-008",
+          "city_airport-001",
+          "city_airport-002",
+          "city_airport-003",
+          "city_airport-004",
+          "city_airport-005",
+          "city_airport-006",
+          "city_airport-007",
+          "city_airport-008",
+          "clarify-001",
+          "clarify-002",
+          "clarify-003",
+          "clarify-007",
+          "clarify-009",
+          "clarify-010",
+          "clarify-012",
+          "clarify-013",
+          "decline-001",
+          "decline-002",
+          "decline-003",
+          "decline-004",
+          "decline-006",
+          "decline-007",
+          "decline-008",
+          "follow_up-001",
+          "follow_up-002",
+          "follow_up-003",
+          "follow_up-004",
+          "follow_up-005",
+          "follow_up-006",
+          "follow_up-007",
+          "follow_up-008",
+          "follow_up-010",
+          "follow_up-011",
+          "follow_up-012",
+          "follow_up-013",
+          "follow_up-014",
+          "follow_up-015",
+          "messy-002",
+          "messy-003",
+          "messy-004",
+          "relative_date-002",
+          "relative_date-003",
+          "relative_date-004",
+          "relative_date-005",
+          "relative_date-007",
+          "relative_date-008",
+          "relative_date-009",
+          "relative_date-010",
+          "respond-001",
+          "respond-002",
+          "respond-003",
+          "respond-004",
+          "respond-005",
+          "respond-006",
+          "search_options-003",
+          "search_options-004",
+          "search_options-005",
+          "search_options-008",
+          "search_options-009",
+          "search_options-010",
+          "search_options-011",
+          "simple_search-001",
+          "simple_search-002",
+          "simple_search-003",
+          "simple_search-005",
+          "simple_search-006",
+          "simple_search-007",
+          "simple_search-008",
+          "simple_search-010",
+          "simple_search-011",
+          "simple_search-012",
+          "simple_search-013",
+          "simple_search-014"
+        ],
+        "fixed": [
+          "clarify-008",
+          "clarify-014",
+          "decline-005",
+          "relative_date-006",
+          "search_options-002"
+        ],
+        "broken": [
+          "follow_up-009"
+        ],
+        "both_wrong": [
+          "bookings-006",
+          "clarify-004",
+          "clarify-005",
+          "clarify-006",
+          "clarify-011",
+          "messy-001",
+          "relative_date-001",
+          "search_options-001",
+          "search_options-006",
+          "search_options-007",
+          "search_options-012",
+          "simple_search-004",
+          "simple_search-009",
+          "simple_search-015"
+        ]
+      },
+      "mcnemar_p": 0.21875,
+      "labelled_failures": [
+        {
+          "group": "travellers_dropped",
+          "description": "Drops the number of travellers",
+          "count": 4,
+          "now_right": 1
+        },
+        {
+          "group": "acts_instead_of_asking",
+          "description": "Acts when it should ask",
+          "count": 5,
+          "now_right": 2
+        },
+        {
+          "group": "unseen_airport",
+          "description": "Unseen airport name or code",
+          "count": 3,
+          "now_right": 0
+        },
+        {
+          "group": "asks_instead_of_acting",
+          "description": "Asks when it should act or decline",
+          "count": 3,
+          "now_right": 2
+        },
+        {
+          "group": "cheap_triggers_price_lookup",
+          "description": "'Cheap' triggers a made-up price lookup",
+          "count": 2,
+          "now_right": 0
+        },
+        {
+          "group": "date_or_city_mixup",
+          "description": "Date or city mix-up",
+          "count": 2,
+          "now_right": 0
+        }
+      ]
+    }
+  },
+  "fresh": {
+    "cases": 30,
+    "user_messages_also_in_training": {
+      "v1": 1,
+      "v2": 0
+    },
+    "runs": {
+      "Qwen zero-shot": {
+        "accuracy": 0.2667,
+        "range_95": [
+          0.142,
+          0.444
+        ],
+        "over_calling": 0.3333
+      },
+      "Qwen + LoRA r16": {
+        "accuracy": 0.8,
+        "range_95": [
+          0.627,
+          0.905
+        ],
+        "over_calling": 0.0
+      },
+      "OpenAI zero-shot": {
+        "accuracy": 1.0,
+        "range_95": [
+          0.886,
+          1.0
+        ],
+        "over_calling": 0.0
+      },
+      "LoRA r16, data v2": {
+        "accuracy": 0.8333,
+        "range_95": [
+          0.664,
+          0.927
+        ],
+        "over_calling": 0.0
+      },
+      "LoRA r16, 1,000 examples": {
+        "accuracy": 0.7667,
+        "range_95": [
+          0.591,
+          0.882
+        ],
+        "over_calling": 0.1111
+      },
+      "LoRA r4": {
+        "accuracy": 0.8333,
+        "range_95": [
+          0.664,
+          0.927
+        ],
+        "over_calling": 0.0
+      }
+    },
+    "vs_first_adapter": {
+      "LoRA r16, data v2": {
+        "counts": {
+          "both_right": 24,
+          "fixed": 1,
+          "broken": 0,
+          "both_wrong": 5
+        },
+        "ids": {
+          "both_right": [
+            "bookings-102",
+            "bookings-103",
+            "city_airport-102",
+            "city_airport-103",
+            "clarify-101",
+            "clarify-102",
+            "clarify-103",
+            "decline-101",
+            "decline-102",
+            "decline-103",
+            "follow_up-101",
+            "follow_up-103",
+            "messy-102",
+            "messy-103",
+            "relative_date-101",
+            "relative_date-103",
+            "respond-101",
+            "respond-102",
+            "respond-103",
+            "search_options-101",
+            "search_options-102",
+            "simple_search-101",
+            "simple_search-102",
+            "simple_search-103"
+          ],
+          "fixed": [
+            "search_options-103"
+          ],
+          "broken": [],
+          "both_wrong": [
+            "bookings-101",
+            "city_airport-101",
+            "follow_up-102",
+            "messy-101",
+            "relative_date-102"
+          ]
+        },
+        "mcnemar_p": 1.0
+      },
+      "LoRA r16, 1,000 examples": {
+        "counts": {
+          "both_right": 22,
+          "fixed": 1,
+          "broken": 2,
+          "both_wrong": 5
+        },
+        "ids": {
+          "both_right": [
+            "bookings-102",
+            "bookings-103",
+            "city_airport-102",
+            "city_airport-103",
+            "clarify-102",
+            "clarify-103",
+            "decline-101",
+            "decline-102",
+            "decline-103",
+            "follow_up-103",
+            "messy-102",
+            "messy-103",
+            "relative_date-101",
+            "relative_date-103",
+            "respond-101",
+            "respond-102",
+            "respond-103",
+            "search_options-101",
+            "search_options-102",
+            "simple_search-101",
+            "simple_search-102",
+            "simple_search-103"
+          ],
+          "fixed": [
+            "messy-101"
+          ],
+          "broken": [
+            "clarify-101",
+            "follow_up-101"
+          ],
+          "both_wrong": [
+            "bookings-101",
+            "city_airport-101",
+            "follow_up-102",
+            "relative_date-102",
+            "search_options-103"
+          ]
+        },
+        "mcnemar_p": 1.0
+      },
+      "LoRA r4": {
+        "counts": {
+          "both_right": 23,
+          "fixed": 2,
+          "broken": 1,
+          "both_wrong": 4
+        },
+        "ids": {
+          "both_right": [
+            "bookings-102",
+            "bookings-103",
+            "city_airport-102",
+            "city_airport-103",
+            "clarify-101",
+            "clarify-102",
+            "clarify-103",
+            "decline-101",
+            "decline-102",
+            "decline-103",
+            "follow_up-103",
+            "messy-102",
+            "messy-103",
+            "relative_date-101",
+            "relative_date-103",
+            "respond-101",
+            "respond-102",
+            "respond-103",
+            "search_options-101",
+            "search_options-102",
+            "simple_search-101",
+            "simple_search-102",
+            "simple_search-103"
+          ],
+          "fixed": [
+            "messy-101",
+            "search_options-103"
+          ],
+          "broken": [
+            "follow_up-101"
+          ],
+          "both_wrong": [
+            "bookings-101",
+            "city_airport-101",
+            "follow_up-102",
+            "relative_date-102"
+          ]
+        },
+        "mcnemar_p": 1.0
+      }
     }
   }
 }

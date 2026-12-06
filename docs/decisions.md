@@ -48,3 +48,5 @@
 | 2026-12-04 | Every new "ask" scenario in v2 has a complete counterpart that must be acted on | Prevents trading over-calling for over-asking |
 | 2026-12-04 | Step 9 runs: data v2, then 1,000 examples, then rank 4 if time allows; alpha = 2 × rank in every run | Data v2 tests the main claim; the other two answer common questions cheaply; constant scaling isolates rank |
 | 2026-12-05 | The data v2 adapter (91%) becomes the main model for the demo; the v1 adapter stays as the comparison | Higher accuracy and far less over-calling; both adapters are kept on Drive |
+| 2026-12-05 | Rank 4 run on all 4,000 v1 examples (not the 1,000-example fallback) once a GPU was available again | Compares directly with the first adapter (rank 16, same data), so only the rank differs |
+| 2026-12-05 | Fresh-case scores reported next to the test-set scores in the docs and slides; v2's extra gain described as largely test-set specific | The v2 gaps were found on the test set; the fresh cases are the unbiased check |

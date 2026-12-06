@@ -1,0 +1,51 @@
+{
+  "settings": {
+    "model": "Qwen/Qwen3-1.7B",
+    "r": 4,
+    "alpha": 8.0,
+    "dropout": 0.05,
+    "targets": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "epochs": 2,
+    "micro_batch": 4,
+    "accumulation": 4,
+    "eval_batch": 8,
+    "lr": 0.0002,
+    "warmup_ratio": 0.05,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "max_length": 2048,
+    "eval_every": 50,
+    "log_every": 10,
+    "seed": 6366,
+    "gradient_checkpointing": true,
+    "batch_size": 16
+  },
+  "summary": {
+    "updates": 500,
+    "warmup_updates": 25,
+    "best_update": 500,
+    "best_dev_loss": 0.013603587092965613,
+    "minutes": 142.3,
+    "trainable_parameters": 1605632,
+    "train_examples": 3994,
+    "dev_examples": 397,
+    "skipped_for_length": [
+      "train-00217",
+      "train-00656",
+      "train-02266",
+      "train-02938",
+      "train-03217",
+      "train-03423",
+      "dev-00099",
+      "dev-00335",
+      "dev-00389"
+    ],
+    "gpu": "NVIDIA L4",
+    "peak_memory_gb": 5.82
+  }
+}

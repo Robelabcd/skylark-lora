@@ -1,6 +1,7 @@
 """Checks for the Step 8 error analysis: the statistics, the comparisons, the labels."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -296,3 +297,33 @@ def test_data_size_result_is_recorded():
     assert summary["runs"]["LoRA r16, 1,000 examples"]["accuracy"] == 0.74
     assert (run["counts"]["fixed"], run["counts"]["broken"]) == (3, 10)
     assert round(run["mcnemar_p"], 3) == 0.092
+
+
+def test_rank4_result_is_recorded():
+    """Step 9 run 3: rank 4 instead of 16, all 4,000 v1 examples."""
+    summary = build_summary()
+    run = summary["experiments"]["LoRA r4"]
+    assert summary["runs"]["LoRA r4"]["accuracy"] == 0.85
+    assert (run["counts"]["fixed"], run["counts"]["broken"]) == (5, 1)
+    config = json.loads(
+        (
+            Path(__file__).resolve().parents[1]
+            / "results"
+            / "training"
+            / "lora-r4_run_config.json"
+        ).read_text()
+    )
+    assert config["summary"]["trainable_parameters"] == 1_605_632
+
+
+def test_fresh_result_is_recorded():
+    """Step 9: every model on the 30 fresh hand-written cases."""
+    fresh = build_summary()["fresh"]
+    assert fresh["cases"] == 30
+    accuracy = {name: run["accuracy"] for name, run in fresh["runs"].items()}
+    assert accuracy["Qwen zero-shot"] == 0.2667
+    assert accuracy["Qwen + LoRA r16"] == 0.8
+    assert accuracy["LoRA r16, data v2"] == 0.8333
+    assert accuracy["OpenAI zero-shot"] == 1.0
+    v2 = fresh["vs_first_adapter"]["LoRA r16, data v2"]
+    assert v2["ids"]["fixed"] == ["search_options-103"] and v2["ids"]["broken"] == []

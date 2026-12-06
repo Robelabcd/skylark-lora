@@ -4,15 +4,12 @@ Read this first at the start of every session. Update it at the end of every ses
 
 ## Next session starts here
 
-**Step 9: training runs on Colab.** The code is built and tested: data v2, the notebook's run settings, `--test-file`, and the analysis of new runs. Next:
+**Step 9 is done; Step 10 (presentation, Wed Dec 9) is next.** All runs and the fresh-case check are in (`docs/error_analysis.md` sections 7–10).
 
-1. ✅ **Run 1, data v2:** done Dec 4–5, **91%** (from 81%), over-calling 4%. See `docs/error_analysis.md` section 7.
-2. ✅ **Run 2, data size:** done Dec 5, **74%** with 1,000 examples (37 min). See `docs/error_analysis.md` section 8.
-3. **Run 3, rank 4** (if time): `RUN_NAME = "lora-r4"`, `DATA_VERSION = "v1"`, `LIMIT = None`, `RANK = 4`.
-4. After each run: unzip `<run>_results.zip` into the repo, commit, then `python -m skylark_lora.analysis --charts`.
-5. When Anjali's `data/eval/fresh_set.json` is merged: run notebook cells 0 to 4, then cell 11 (all adapters on the fresh cases). She runs OpenAI on it with `run_openai --test-file data/eval/fresh_set.json --out results/fresh/openai_gpt-6.1-terra_zero_shot.jsonl`.
-
-Schedule: Sat Dec 5 runs 1 and 2; Sun Dec 6 run 3 (if a GPU is free), fresh cases, analysis; Mon Dec 7 slides and demo; Tue Dec 8 rehearsal.
+1. Fill the slide placeholders with the final numbers (slides 11, 12, 14).
+2. Decide with Anjali who presents which slides.
+3. Mon Dec 7: final deck edits; test the live demo from a fresh start (README, "Running on an M1 Mac").
+4. Tue Dec 8: timed rehearsal of the full 20 minutes.
 
 Before starting: activate the environment and confirm `(.venv)` in the prompt (see Things to remember).
 
@@ -29,8 +26,8 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 | 6 | LoRA from scratch, verified against PEFT | ✅ Done |
 | 7 | Training loop and first run | ✅ Done: 81% |
 | 8 | Evaluation and error analysis | ✅ Done |
-| 9 | Data v2 and ablations (data size, rank) | 🔄 Code done; runs next |
-| 10 | Slides and demo (presentation **Dec 9**) | 🔄 Live demo built; slides next |
+| 9 | Data v2 and ablations (data size, rank), fresh cases | ✅ Done: v2 91%, 1,000 examples 74%, rank 4 85%, fresh 83% |
+| 10 | Slides and demo (presentation **Dec 9**) | 🔄 Live demo works on the M1; deck drafted |
 
 ## Results so far
 
@@ -43,8 +40,11 @@ Before starting: activate the environment and confirm `(.venv)` in the prompt (s
 | Qwen3-1.7B + LoRA r=16 (v1 data) | Zero-shot | 81% | 100% | 21% | 2.4 s (L4) |
 | **Qwen3-1.7B + LoRA r=16 (data v2)** | Zero-shot | **91%** | 100% | 4% | 2.4 s (L4) |
 | Qwen3-1.7B + LoRA r=16, 1,000 examples (v1 data) | Zero-shot | 74% | 100% | 29% | (L4) |
+| Qwen3-1.7B + LoRA r=4 (v1 data) | Zero-shot | 85% | 100% | 14% | (L4) |
 | OpenAI gpt-6.1-terra | Zero-shot | 98% | 100% | 4% | 1.6 s ($0.88 per 1,000 requests) |
 | OpenAI gpt-6.1-terra | Few-shot | 98% | 100% | 4% | 1.5 s ($1.01 per 1,000 requests) |
+
+Fresh hand-written cases (30, `data/eval/fresh_set.json`): base Qwen 27%, LoRA v1 80%, data v2 83%, 1,000 examples 77%, rank 4 83%, OpenAI 100%.
 
 LoRA model by category: city_airport, follow_up and respond 100% (respond was 0/6 before training); bookings and decline 88%; simple_search and relative_date 80%; messy 75%; search_options 58%; clarify 57%. Errors: 10 wrong action, 6 wrong arguments, 3 invalid arguments. Under-calling 3%.
 
@@ -60,10 +60,18 @@ Main failure patterns: invented airport codes (Orlando → ORL), wrong dates (ye
 | Held-out airports | MSY, KEF, CUN, ADD, PIT, ANC, LIS, AMS, DUB, SAN (9 test cases use them) |
 | LoRA settings | q, k, v, o in all 28 blocks; r = 16, α = 32 (scaling 2), dropout 0.05 |
 | Trainable parameters | 6,422,528 (~0.4% of the model); adapter file ~26 MB |
-| Tests | 463 passing |
+| Tests | 462 passing, 1 skipped |
 | First training run | L4, 143 min, peak GPU memory 5.9 GB; dev loss 0.071 → 0.0099 (best at update 450 of 500); 3,994 train / 397 dev used, 9 skipped for length |
 
 ## Session log
+
+### 2026-12-05: Step 9 run 3 (rank 4) and fresh cases
+
+- Rank 4 on all 4,000 v1 examples: 85% (77–91%), over-calling 14%, 1,605,632 trainable parameters, 142 min. Against rank 16: 5 fixed, 1 broken, p = 0.22. A quarter of the capacity is enough.
+- The first rank-4 attempt was cut off by a Colab disconnect; `run_config.json` (written only at the end) was missing on Drive, which showed it was incomplete. Rerun from scratch.
+- Anjali's 30 fresh cases merged (PR #2) after checks: all valid, 3 per category, no overlap with the test set. Her OpenAI run merged (PR #3): 30/30.
+- Fresh results: base 27%, v1 80%, v2 83%, 1,000 examples 77%, rank 4 83%, OpenAI 100%. The training effect holds (base → v2: 17 fixed, 0 broken); most of v2's extra gain was test-set specific (v2 vs v1: 1 fixed, 0 broken).
+- Demo: "valid call" pill renamed "well-formed"; README note for running the demo on an M1 (PyTorch 2.6.0, float16, separate environment).
 
 ### 2026-12-05: Step 10 live demo
 

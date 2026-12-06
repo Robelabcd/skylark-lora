@@ -200,6 +200,51 @@ Same v1 data and settings as the first adapter, but only the first 1,000 of the 
 - **More data still helps, but this test set can't prove it.** 4,000 examples against 1,000: 81% vs 74%, 10 cases better and 3 worse, McNemar p = 0.092. The direction is consistent (lower dev loss, less over-calling, better clarify: 57% vs 43%), but with 100 cases a 7-point gap is not statistically certain.
 - **What the extra data buys** is mostly judgment: when to ask (clarify 43% → 57%), follow-ups and bookings. The easy patterns (decline, respond, city codes) are already learned at 1,000.
 
+## 9. Step 9 ablation: how much adapter capacity is needed?
+
+Same v1 data (all 4,000 examples), settings and seed as the first adapter, with rank 4 instead of 16 (α = 8, so the scaling stays 2).
+
+| | LoRA r = 16 | LoRA r = 4 |
+|---|---|---|
+| Trainable parameters | 6,422,528 | **1,605,632** (4× fewer) |
+| Accuracy (95% range) | 81% (72–88%) | **85% (77–91%)** |
+| Over-calling | 21% | 14% |
+| Held-out airports | 6/9 | 6/9 |
+| Training time (L4) | 143 min | 142 min |
+| Best dev loss | 0.0099 | 0.0136 |
+
+- **Rank 4 loses nothing.** Against rank 16: 5 fixed, 1 broken (`follow_up-009`), McNemar p = 0.22. It is not significantly better, but a quarter of the capacity is enough for this task.
+- **Training time does not shrink with the rank.** Almost all of the computation is the frozen 1.7B model's forward and backward passes; the adapter is small at either rank.
+- Rank 4 fixes few of the labelled failure groups (travellers 1/4, cheap 0/2): capacity was not what those failures lacked, which agrees with section 7.
+
+## 10. Fresh hand-written cases
+
+Anjali wrote 30 new cases (3 per category, `data/eval/fresh_set.json`) without seeing this analysis. They test whether the results hold on requests nobody tuned for. One user message ("Book the Delta flight") also appears in the v1 training data, in a different conversation; none appear in v2.
+
+| Model | Test set (100) | Fresh (30), 95% range |
+|---|---|---|
+| Base Qwen, zero-shot | 41% | 27% (14–44%) |
+| LoRA r16, v1 data | 81% | 80% (63–90%) |
+| LoRA r16, data v2 | 91% | 83% (66–93%) |
+| LoRA r16, 1,000 examples | 74% | 77% (59–88%) |
+| LoRA r4 | 85% | 83% (66–93%) |
+| OpenAI gpt-6.1-terra | 98% | **100%** (89–100%) |
+
+- **The training effect holds.** Base Qwen → LoRA data v2 on the fresh cases: 17 fixed, 0 broken (p ≈ 1.5 × 10⁻⁵).
+- **Most of data v2's extra 10 points was specific to the test set.** On fresh cases v2 vs v1 is 83% vs 80%: 1 fixed (`search_options-103`, "3 of us are flying…", the travellers fix), 0 broken. The fix is real; its size on the test set was inflated, as section 7 warned.
+- **OpenAI is clearly ahead on new requests.** 30/30, median 1.5 s. Against data v2: 5 cases OpenAI gets and v2 misses, none the other way (p = 0.0625).
+- **30 cases cannot rank the adapters.** One case is about 3 points; all LoRA ranges overlap.
+
+New failures that every adapter makes (none were targeted by v2):
+
+| Case | Request | What the adapters do |
+|---|---|---|
+| `bookings-101` | "what flights do I have coming up?" | Ask for origin and destination instead of `list_bookings` |
+| `follow_up-102` | "let me know if the JetBlue flight goes under $150" | `get_price_advice` instead of `create_price_watch` |
+| `relative_date-102` | "this Sunday" | Ask for the date instead of working it out |
+| `city_airport-101` | Chicago to New Orleans | "New Orleans" instead of `MSY` (held-out airport) |
+| `messy-101` | "nyc to mia sat??" | Sunday instead of Saturday (r16 adapters; r4 and the 1,000-example adapter get it right) |
+
 ## Reproduce
 
 ```
